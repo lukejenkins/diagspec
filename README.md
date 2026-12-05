@@ -16,6 +16,12 @@ that turn them into Python, C++ and Rust parsers.
 - **Generated parsers:** `generated/py`, `generated/cpp` and `generated/rs` (a Cargo
   crate) ship ready to use. They are regenerated from the specs on every release
   and checked against a fresh emit, so they never lag the specs.
+- **Log codes and versions:** [`generated/log-codes.md`](https://github.com/lukejenkins/diagspec/blob/main/generated/log-codes.md) lists
+  every log code with the wire versions its spec decodes, generated from the specs.
+
+<!-- diagspec-catalog: totals (generated: run `diagspec-catalog --all`) -->
+**82 log codes and 187 log code versions**: 76 codes decode 187 (code, version) layouts, and 6 codes have a single layout with no `version` field. 20 more specs cover the framing and containers around the records.
+<!-- /diagspec-catalog -->
 
 The specs model the bytes only. Units, enum meanings and cross-record joins belong
 to the decoder that consumes them. The reference decoder these layouts are checked
@@ -33,6 +39,7 @@ diagspec-check-profile --census # every spec against the profile (a bare run lis
 diagspec-regen --all            # rewrite generated/py + generated/cpp
 diagspec-rust-emit --all        # rewrite generated/rs
 diagspec-emit --check           # exit 1 if generated/py or generated/cpp is stale
+diagspec-catalog --all          # rewrite generated/log-codes.md (--check: exit 1 if stale)
 pytest                          # the test suite (C++ and Rust legs skip without a compiler / cargo)
 ```
 

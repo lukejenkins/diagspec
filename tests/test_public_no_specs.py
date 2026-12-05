@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import pytest
 
+from diagspec import catalog
 from diagspec import check_ksy_profile as ckp
 from diagspec import kaitai_emit
 from diagspec import ksy_profile as prof
@@ -26,6 +27,7 @@ def no_clone(tmp_path, monkeypatch):
     monkeypatch.setattr(ckp, "KSY_DIR", empty / "ksy")
     monkeypatch.setattr(kaitai_emit, "KSY_DIR", empty / "ksy")
     monkeypatch.setattr(rust_emit, "KSY_DIR", empty / "ksy")
+    monkeypatch.setattr(catalog, "KSY_DIR", empty / "ksy")
     monkeypatch.setattr(regen, "LIB", empty)
     return empty
 
@@ -67,3 +69,10 @@ def test_a_named_spec_still_runs_without_a_clone(no_clone, tmp_path):
 def test_require_specs_passes_a_non_empty_list(tmp_path):
     specs = [tmp_path / "a.ksy"]
     assert prof.require_specs(specs, tmp_path, "t") is specs
+
+
+@pytest.mark.parametrize("flag", ["--all", "--check"])
+def test_catalog_refuses_an_empty_spec_set(no_clone, flag, capsys):
+    assert _exit_code(lambda: catalog.main([flag, "--out", str(no_clone / "log-codes.md")])) == prof.NO_SPECS_EXIT
+    assert "no .ksy specs" in capsys.readouterr().err
+    assert not (no_clone / "log-codes.md").exists()
