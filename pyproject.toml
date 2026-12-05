@@ -33,6 +33,7 @@ diagspec-regen = "diagspec.regen:main"
 diagspec-emit = "diagspec.kaitai_emit:main"
 diagspec-rust-emit = "diagspec.rust_emit:main"
 diagspec-check-profile = "diagspec.check_ksy_profile:main"
+diagspec-catalog = "diagspec.catalog:main"
 
 [project.urls]
 Homepage = "https://github.com/lukejenkins/diagspec"
