@@ -1,0 +1,49 @@
+[project]
+name = "diagspec"
+version = "2026.12.5"
+description = "Kaitai Struct layouts for Qualcomm DIAG log records, with clean-room .ksy to Python / C++ / Rust emitters"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "runtime/cpp/LICENSE"]
+requires-python = ">=3.11"
+readme = "README.md"
+authors = [{ name = "Luke Jenkins" }]
+keywords = ["diag", "modem", "cellular", "baseband", "lte", "5g", "kaitai", "ksy", "parser", "deku"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Telecommunications Industry",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: C++",
+    "Programming Language :: Rust",
+    "Topic :: Communications",
+    "Topic :: Software Development :: Code Generators",
+]
+dependencies = ["PyYAML>=6"]
+
+[project.optional-dependencies]
+# The generated Python parsers import the MIT Kaitai runtime.
+runtime = ["kaitaistruct>=0.11,<0.12"]
+test = ["kaitaistruct>=0.11,<0.12", "pytest>=8"]
+
+[project.scripts]
+diagspec-regen = "diagspec.regen:main"
+diagspec-emit = "diagspec.kaitai_emit:main"
+diagspec-rust-emit = "diagspec.rust_emit:main"
+diagspec-check-profile = "diagspec.check_ksy_profile:main"
+
+[project.urls]
+Homepage = "https://github.com/lukejenkins/diagspec"
+Source = "https://github.com/lukejenkins/diagspec"
+
+[tool.setuptools]
+packages = ["diagspec"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
