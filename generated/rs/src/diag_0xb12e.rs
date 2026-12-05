@@ -1,0 +1,181 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Luke Jenkins
+// Generated from ksy/diag_0xb12e.ksy by diagspec rust_emit@1 (deku 0.20.2). Do not edit.
+// Profile: docs/ksy-profile.md.
+#![allow(clippy::manual_range_contains, clippy::nonminimal_bool, clippy::identity_op, clippy::precedence)]
+
+use deku::prelude::*;
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(endian = "little")]
+pub struct Diag0xb12e {
+    pub version: u8,
+    #[deku(ctx = "*version as i64")]
+    pub body: Diag0xb12eBody,
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian, id: i64", id = "id", endian = "endian")]
+pub enum Diag0xb12eBody {
+    #[deku(id = "2")]
+    V02V65Id2(V02V65),
+    #[deku(id = "101")]
+    V02V65Id65(V02V65),
+    #[deku(id = "121")]
+    V79V8eId79(V79V8e),
+    #[deku(id = "142")]
+    V79V8eId8e(V79V8e),
+    #[deku(id_pat = "_")]
+    UnknownVersion(UnknownVersion),
+}
+
+impl crate::rt::Dump for Diag0xb12eBody {
+    fn dump(&self, o: &mut String) {
+        match self {
+            Diag0xb12eBody::V02V65Id2(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb12eBody::V02V65Id65(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb12eBody::V79V8eId79(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb12eBody::V79V8eId8e(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb12eBody::UnknownVersion(v) => crate::rt::Dump::dump(v, o),
+        }
+    }
+}
+
+impl crate::rt::Dump for Diag0xb12e {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"version\":");
+        crate::rt::Dump::dump(&self.version, o);
+        o.push_str(",\"body\":");
+        crate::rt::Dump::dump(&self.body, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct V02V65 {
+    pub pci_word: u16,
+    #[deku(count = "usize::try_from(1_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub hdr_gap_a_raw: Vec<u8>,
+    pub freq_offset: i16,
+    pub hdr_unk_a: u8,
+    #[deku(count = "usize::try_from(1_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub hdr_gap_b_raw: Vec<u8>,
+    #[deku(count = "usize::try_from(12_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub hypotheses: Vec<Hypothesis>,
+    pub trailer_unk: u8,
+    #[deku(count = "usize::try_from(127_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub tail_raw: Vec<u8>,
+    #[deku(read_all)]
+    pub trailing: Vec<u8>,
+}
+
+impl crate::rt::Dump for V02V65 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"pci_word\":");
+        crate::rt::Dump::dump(&self.pci_word, o);
+        o.push_str(",\"hdr_gap_a_raw\":");
+        crate::rt::Dump::dump(&self.hdr_gap_a_raw, o);
+        o.push_str(",\"freq_offset\":");
+        crate::rt::Dump::dump(&self.freq_offset, o);
+        o.push_str(",\"hdr_unk_a\":");
+        crate::rt::Dump::dump(&self.hdr_unk_a, o);
+        o.push_str(",\"hdr_gap_b_raw\":");
+        crate::rt::Dump::dump(&self.hdr_gap_b_raw, o);
+        o.push_str(",\"hypotheses\":");
+        crate::rt::Dump::dump(&self.hypotheses, o);
+        o.push_str(",\"trailer_unk\":");
+        crate::rt::Dump::dump(&self.trailer_unk, o);
+        o.push_str(",\"tail_raw\":");
+        crate::rt::Dump::dump(&self.tail_raw, o);
+        o.push_str(",\"trailing\":");
+        crate::rt::Dump::dump(&self.trailing, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct V79V8e {
+    pub pci_word: u16,
+    #[deku(count = "usize::try_from(3_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub hdr_gap_a_raw: Vec<u8>,
+    pub freq_offset: i16,
+    pub hdr_unk_a: u8,
+    pub hdr_unk_b: u8,
+    #[deku(count = "usize::try_from(2_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub hdr_gap_b_raw: Vec<u8>,
+    #[deku(count = "usize::try_from(12_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub hypotheses: Vec<Hypothesis>,
+    pub trailer_unk: u8,
+    #[deku(count = "usize::try_from(127_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub tail_raw: Vec<u8>,
+    #[deku(read_all)]
+    pub trailing: Vec<u8>,
+}
+
+impl crate::rt::Dump for V79V8e {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"pci_word\":");
+        crate::rt::Dump::dump(&self.pci_word, o);
+        o.push_str(",\"hdr_gap_a_raw\":");
+        crate::rt::Dump::dump(&self.hdr_gap_a_raw, o);
+        o.push_str(",\"freq_offset\":");
+        crate::rt::Dump::dump(&self.freq_offset, o);
+        o.push_str(",\"hdr_unk_a\":");
+        crate::rt::Dump::dump(&self.hdr_unk_a, o);
+        o.push_str(",\"hdr_unk_b\":");
+        crate::rt::Dump::dump(&self.hdr_unk_b, o);
+        o.push_str(",\"hdr_gap_b_raw\":");
+        crate::rt::Dump::dump(&self.hdr_gap_b_raw, o);
+        o.push_str(",\"hypotheses\":");
+        crate::rt::Dump::dump(&self.hypotheses, o);
+        o.push_str(",\"trailer_unk\":");
+        crate::rt::Dump::dump(&self.trailer_unk, o);
+        o.push_str(",\"tail_raw\":");
+        crate::rt::Dump::dump(&self.tail_raw, o);
+        o.push_str(",\"trailing\":");
+        crate::rt::Dump::dump(&self.trailing, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct Hypothesis {
+    pub idx_raw: u8,
+    pub metric: u16,
+    pub pad: u8,
+}
+
+impl crate::rt::Dump for Hypothesis {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"idx_raw\":");
+        crate::rt::Dump::dump(&self.idx_raw, o);
+        o.push_str(",\"metric\":");
+        crate::rt::Dump::dump(&self.metric, o);
+        o.push_str(",\"pad\":");
+        crate::rt::Dump::dump(&self.pad, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct UnknownVersion {
+    #[deku(read_all)]
+    pub raw: Vec<u8>,
+}
+
+impl crate::rt::Dump for UnknownVersion {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"raw\":");
+        crate::rt::Dump::dump(&self.raw, o);
+        o.push('}');
+    }
+}

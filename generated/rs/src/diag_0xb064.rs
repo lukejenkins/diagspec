@@ -1,0 +1,410 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Luke Jenkins
+// Generated from ksy/diag_0xb064.ksy by diagspec rust_emit@1 (deku 0.20.2). Do not edit.
+// Profile: docs/ksy-profile.md.
+#![allow(clippy::manual_range_contains, clippy::nonminimal_bool, clippy::identity_op, clippy::precedence)]
+
+use deku::prelude::*;
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(endian = "little")]
+pub struct Diag0xb064 {
+    pub version: u8,
+    #[deku(ctx = "*version as i64")]
+    pub body: Diag0xb064Body,
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian, id: i64", id = "id", endian = "endian")]
+pub enum Diag0xb064Body {
+    #[deku(id = "1")]
+    V01(V01),
+    #[deku(id_pat = "_")]
+    UnknownVersion(UnknownVersion),
+}
+
+impl crate::rt::Dump for Diag0xb064Body {
+    fn dump(&self, o: &mut String) {
+        match self {
+            Diag0xb064Body::V01(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb064Body::UnknownVersion(v) => crate::rt::Dump::dump(v, o),
+        }
+    }
+}
+
+impl crate::rt::Dump for Diag0xb064 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"version\":");
+        crate::rt::Dump::dump(&self.version, o);
+        o.push_str(",\"body\":");
+        crate::rt::Dump::dump(&self.body, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct V01 {
+    pub num_subpackets: u8,
+    #[deku(count = "usize::try_from(2_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub hdr_raw: Vec<u8>,
+    #[deku(count = "usize::try_from(*num_subpackets as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub subpackets: Vec<Subpacket>,
+    #[deku(read_all)]
+    pub unparsed_raw: Vec<u8>,
+}
+
+impl crate::rt::Dump for V01 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"num_subpackets\":");
+        crate::rt::Dump::dump(&self.num_subpackets, o);
+        o.push_str(",\"hdr_raw\":");
+        crate::rt::Dump::dump(&self.hdr_raw, o);
+        o.push_str(",\"subpackets\":");
+        crate::rt::Dump::dump(&self.subpackets, o);
+        o.push_str(",\"unparsed_raw\":");
+        crate::rt::Dump::dump(&self.unparsed_raw, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct Subpacket {
+    pub subpacket_id: u8,
+    pub subpacket_version: u8,
+    pub subpacket_size: u16,
+    #[deku(reader = "if (*subpacket_size as i64) >= 5_i64 { crate::rt::read_sized(deku::reader, usize::try_from((*subpacket_size as i64) - 4_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?, (deku::ctx::Endian::Little, if (*subpacket_id as i64) == 8_i64 { *subpacket_version as i64 } else { 0_i64 })).map(Some) } else { Ok(None) }")]
+    pub body: Option<SubpacketBody>,
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian, id: i64", id = "id", endian = "endian")]
+pub enum SubpacketBody {
+    #[deku(id = "1")]
+    UlTbV1(UlTbV1),
+    #[deku(id = "2")]
+    UlTbV2V3V5V8Id2(UlTbV2V3V5V8),
+    #[deku(id = "3")]
+    UlTbV2V3V5V8Id3(UlTbV2V3V5V8),
+    #[deku(id = "5")]
+    UlTbV2V3V5V8Id5(UlTbV2V3V5V8),
+    #[deku(id = "7")]
+    UlTbV7(UlTbV7),
+    #[deku(id = "8")]
+    UlTbV2V3V5V8Id8(UlTbV2V3V5V8),
+    #[deku(id_pat = "_")]
+    SubpacketRaw(SubpacketRaw),
+}
+
+impl crate::rt::Dump for SubpacketBody {
+    fn dump(&self, o: &mut String) {
+        match self {
+            SubpacketBody::UlTbV1(v) => crate::rt::Dump::dump(v, o),
+            SubpacketBody::UlTbV2V3V5V8Id2(v) => crate::rt::Dump::dump(v, o),
+            SubpacketBody::UlTbV2V3V5V8Id3(v) => crate::rt::Dump::dump(v, o),
+            SubpacketBody::UlTbV2V3V5V8Id5(v) => crate::rt::Dump::dump(v, o),
+            SubpacketBody::UlTbV7(v) => crate::rt::Dump::dump(v, o),
+            SubpacketBody::UlTbV2V3V5V8Id8(v) => crate::rt::Dump::dump(v, o),
+            SubpacketBody::SubpacketRaw(v) => crate::rt::Dump::dump(v, o),
+        }
+    }
+}
+
+impl crate::rt::Dump for Subpacket {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"subpacket_id\":");
+        crate::rt::Dump::dump(&self.subpacket_id, o);
+        o.push_str(",\"subpacket_version\":");
+        crate::rt::Dump::dump(&self.subpacket_version, o);
+        o.push_str(",\"subpacket_size\":");
+        crate::rt::Dump::dump(&self.subpacket_size, o);
+        o.push_str(",\"body\":");
+        crate::rt::Dump::dump(&self.body, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct UlTbV1 {
+    pub num_samples: u8,
+    #[deku(count = "usize::try_from(*num_samples as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub samples: Vec<SampleV1>,
+    #[deku(read_all)]
+    pub align_raw: Vec<u8>,
+}
+
+impl crate::rt::Dump for UlTbV1 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"num_samples\":");
+        crate::rt::Dump::dump(&self.num_samples, o);
+        o.push_str(",\"samples\":");
+        crate::rt::Dump::dump(&self.samples, o);
+        o.push_str(",\"align_raw\":");
+        crate::rt::Dump::dump(&self.align_raw, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct UlTbV2V3V5V8 {
+    pub num_samples: u8,
+    #[deku(count = "usize::try_from(*num_samples as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub samples: Vec<SampleV2V3V5V8>,
+    #[deku(read_all)]
+    pub align_raw: Vec<u8>,
+}
+
+impl crate::rt::Dump for UlTbV2V3V5V8 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"num_samples\":");
+        crate::rt::Dump::dump(&self.num_samples, o);
+        o.push_str(",\"samples\":");
+        crate::rt::Dump::dump(&self.samples, o);
+        o.push_str(",\"align_raw\":");
+        crate::rt::Dump::dump(&self.align_raw, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct UlTbV7 {
+    pub num_samples: u8,
+    #[deku(count = "usize::try_from(*num_samples as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub samples: Vec<SampleV7>,
+    #[deku(read_all)]
+    pub align_raw: Vec<u8>,
+}
+
+impl crate::rt::Dump for UlTbV7 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"num_samples\":");
+        crate::rt::Dump::dump(&self.num_samples, o);
+        o.push_str(",\"samples\":");
+        crate::rt::Dump::dump(&self.samples, o);
+        o.push_str(",\"align_raw\":");
+        crate::rt::Dump::dump(&self.align_raw, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct SubpacketRaw {
+    pub num_samples: u8,
+    #[deku(read_all)]
+    pub align_raw: Vec<u8>,
+}
+
+impl crate::rt::Dump for SubpacketRaw {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"num_samples\":");
+        crate::rt::Dump::dump(&self.num_samples, o);
+        o.push_str(",\"align_raw\":");
+        crate::rt::Dump::dump(&self.align_raw, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct SampleV1 {
+    pub harq_id: u8,
+    pub rnti_type: u8,
+    pub timing: u16,
+    pub tbs: u16,
+    pub rlc_pdus: u8,
+    pub padding_bytes: u16,
+    pub bsr_event_raw: u8,
+    pub bsr_trig: u8,
+    pub mac_hdr_len: u8,
+    #[deku(count = "usize::try_from(*mac_hdr_len as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub mac_hdr: Vec<u8>,
+}
+
+impl SampleV1 {
+    pub fn sfn(&self) -> i64 {
+        (self.timing as i64) >> 4_i64
+    }
+    pub fn subframe(&self) -> i64 {
+        (self.timing as i64) & 15_i64
+    }
+}
+
+impl crate::rt::Dump for SampleV1 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"harq_id\":");
+        crate::rt::Dump::dump(&self.harq_id, o);
+        o.push_str(",\"rnti_type\":");
+        crate::rt::Dump::dump(&self.rnti_type, o);
+        o.push_str(",\"timing\":");
+        crate::rt::Dump::dump(&self.timing, o);
+        o.push_str(",\"tbs\":");
+        crate::rt::Dump::dump(&self.tbs, o);
+        o.push_str(",\"rlc_pdus\":");
+        crate::rt::Dump::dump(&self.rlc_pdus, o);
+        o.push_str(",\"padding_bytes\":");
+        crate::rt::Dump::dump(&self.padding_bytes, o);
+        o.push_str(",\"bsr_event_raw\":");
+        crate::rt::Dump::dump(&self.bsr_event_raw, o);
+        o.push_str(",\"bsr_trig\":");
+        crate::rt::Dump::dump(&self.bsr_trig, o);
+        o.push_str(",\"mac_hdr_len\":");
+        crate::rt::Dump::dump(&self.mac_hdr_len, o);
+        o.push_str(",\"mac_hdr\":");
+        crate::rt::Dump::dump(&self.mac_hdr, o);
+        o.push_str(",\"sfn\":");
+        crate::rt::Dump::dump(&self.sfn(), o);
+        o.push_str(",\"subframe\":");
+        crate::rt::Dump::dump(&self.subframe(), o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct SampleV2V3V5V8 {
+    pub sub_id_raw: u8,
+    pub cell_id_raw: u8,
+    pub harq_id: u8,
+    pub rnti_type: u8,
+    pub timing: u16,
+    pub tbs: u16,
+    pub rlc_pdus: u8,
+    pub padding_bytes: u16,
+    pub bsr_event_raw: u8,
+    pub bsr_trig: u8,
+    pub mac_hdr_len: u8,
+    #[deku(count = "usize::try_from(*mac_hdr_len as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub mac_hdr: Vec<u8>,
+}
+
+impl SampleV2V3V5V8 {
+    pub fn sfn(&self) -> i64 {
+        (self.timing as i64) >> 4_i64
+    }
+    pub fn subframe(&self) -> i64 {
+        (self.timing as i64) & 15_i64
+    }
+}
+
+impl crate::rt::Dump for SampleV2V3V5V8 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"sub_id_raw\":");
+        crate::rt::Dump::dump(&self.sub_id_raw, o);
+        o.push_str(",\"cell_id_raw\":");
+        crate::rt::Dump::dump(&self.cell_id_raw, o);
+        o.push_str(",\"harq_id\":");
+        crate::rt::Dump::dump(&self.harq_id, o);
+        o.push_str(",\"rnti_type\":");
+        crate::rt::Dump::dump(&self.rnti_type, o);
+        o.push_str(",\"timing\":");
+        crate::rt::Dump::dump(&self.timing, o);
+        o.push_str(",\"tbs\":");
+        crate::rt::Dump::dump(&self.tbs, o);
+        o.push_str(",\"rlc_pdus\":");
+        crate::rt::Dump::dump(&self.rlc_pdus, o);
+        o.push_str(",\"padding_bytes\":");
+        crate::rt::Dump::dump(&self.padding_bytes, o);
+        o.push_str(",\"bsr_event_raw\":");
+        crate::rt::Dump::dump(&self.bsr_event_raw, o);
+        o.push_str(",\"bsr_trig\":");
+        crate::rt::Dump::dump(&self.bsr_trig, o);
+        o.push_str(",\"mac_hdr_len\":");
+        crate::rt::Dump::dump(&self.mac_hdr_len, o);
+        o.push_str(",\"mac_hdr\":");
+        crate::rt::Dump::dump(&self.mac_hdr, o);
+        o.push_str(",\"sfn\":");
+        crate::rt::Dump::dump(&self.sfn(), o);
+        o.push_str(",\"subframe\":");
+        crate::rt::Dump::dump(&self.subframe(), o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct SampleV7 {
+    pub prefix_raw: u8,
+    pub harq_id: u8,
+    pub rnti_type: u8,
+    pub timing: u16,
+    pub tbs: u16,
+    pub rlc_pdus: u8,
+    pub padding_bytes: u16,
+    pub bsr_event_raw: u8,
+    pub bsr_trig: u8,
+    pub mac_hdr_len: u8,
+    #[deku(count = "usize::try_from(*mac_hdr_len as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub mac_hdr: Vec<u8>,
+}
+
+impl SampleV7 {
+    pub fn sfn(&self) -> i64 {
+        (self.timing as i64) >> 4_i64
+    }
+    pub fn subframe(&self) -> i64 {
+        (self.timing as i64) & 15_i64
+    }
+}
+
+impl crate::rt::Dump for SampleV7 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"prefix_raw\":");
+        crate::rt::Dump::dump(&self.prefix_raw, o);
+        o.push_str(",\"harq_id\":");
+        crate::rt::Dump::dump(&self.harq_id, o);
+        o.push_str(",\"rnti_type\":");
+        crate::rt::Dump::dump(&self.rnti_type, o);
+        o.push_str(",\"timing\":");
+        crate::rt::Dump::dump(&self.timing, o);
+        o.push_str(",\"tbs\":");
+        crate::rt::Dump::dump(&self.tbs, o);
+        o.push_str(",\"rlc_pdus\":");
+        crate::rt::Dump::dump(&self.rlc_pdus, o);
+        o.push_str(",\"padding_bytes\":");
+        crate::rt::Dump::dump(&self.padding_bytes, o);
+        o.push_str(",\"bsr_event_raw\":");
+        crate::rt::Dump::dump(&self.bsr_event_raw, o);
+        o.push_str(",\"bsr_trig\":");
+        crate::rt::Dump::dump(&self.bsr_trig, o);
+        o.push_str(",\"mac_hdr_len\":");
+        crate::rt::Dump::dump(&self.mac_hdr_len, o);
+        o.push_str(",\"mac_hdr\":");
+        crate::rt::Dump::dump(&self.mac_hdr, o);
+        o.push_str(",\"sfn\":");
+        crate::rt::Dump::dump(&self.sfn(), o);
+        o.push_str(",\"subframe\":");
+        crate::rt::Dump::dump(&self.subframe(), o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct UnknownVersion {
+    #[deku(read_all)]
+    pub raw: Vec<u8>,
+}
+
+impl crate::rt::Dump for UnknownVersion {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"raw\":");
+        crate::rt::Dump::dump(&self.raw, o);
+        o.push('}');
+    }
+}

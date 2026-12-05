@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Luke Jenkins
+// Generated from ksy/framing/diag_multi_radio_0x98.ksy by diagspec rust_emit@1 (deku 0.20.2). Do not edit.
+// Profile: docs/ksy-profile.md.
+#![allow(clippy::manual_range_contains, clippy::nonminimal_bool, clippy::identity_op, clippy::precedence)]
+
+use deku::prelude::*;
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(endian = "little")]
+pub struct DiagMultiRadio0x98 {
+    #[deku(magic = b"\x98")]
+    pub opcode: (),
+    pub radio_id: u8,
+    #[deku(count = "usize::try_from(2_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub pad: Vec<u8>,
+    pub tx_mask: u32,
+    pub inner: InnerFrame,
+}
+
+impl crate::rt::Dump for DiagMultiRadio0x98 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"radio_id\":");
+        crate::rt::Dump::dump(&self.radio_id, o);
+        o.push_str(",\"pad\":");
+        crate::rt::Dump::dump(&self.pad, o);
+        o.push_str(",\"tx_mask\":");
+        crate::rt::Dump::dump(&self.tx_mask, o);
+        o.push_str(",\"inner\":");
+        crate::rt::Dump::dump(&self.inner, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead)]
+#[deku(ctx = "endian: deku::ctx::Endian", endian = "endian")]
+pub struct InnerFrame {
+    pub opcode: u8,
+    #[deku(read_all)]
+    pub body: Vec<u8>,
+}
+
+impl crate::rt::Dump for InnerFrame {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"opcode\":");
+        crate::rt::Dump::dump(&self.opcode, o);
+        o.push_str(",\"body\":");
+        crate::rt::Dump::dump(&self.body, o);
+        o.push('}');
+    }
+}
+
+/// Kaitai enum `diag_opcode`: the field keeps its raw integer (profile: enum-ref).
+pub mod diag_opcode {
+    pub const LOG_F: i64 = 0x10;
+    pub const EXT_MSG_F: i64 = 0x79;
+    pub const QSR4_EXT_MSG_TERSE_F: i64 = 0x99;
+    pub const QSH_TRACE_PAYLOAD_F: i64 = 0x9d;
+    pub const SECURE_LOG_F: i64 = 0x9e;
+}
