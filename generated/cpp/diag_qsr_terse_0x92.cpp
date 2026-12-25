@@ -19,7 +19,8 @@ void diag_qsr_terse_0x92_t::_read() {
         throw kaitai::validation_not_equal_error<std::string>(std::string("\x92", 1), m_opcode, m__io, std::string("/seq/0"));
     }
     m_reserved_01 = m__io->read_u1();
-    m_num_args = m__io->read_u2le();
+    m_num_args = m__io->read_u1();
+    m_drop_count = m__io->read_u1();
     m_format_marker = m__io->read_u1();
     m_timestamp = m__io->read_u4le();
     m_descriptor_tail = m__io->read_bytes(3);

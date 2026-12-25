@@ -19,6 +19,8 @@ pub struct Diag0x1544 {
 pub enum Diag0x1544Body {
     #[deku(id = "2")]
     V02(V02),
+    #[deku(id = "1")]
+    V01(V01),
     #[deku(id_pat = "_", writer = "match self { Self::UnknownVersion(v) => deku::DekuWriter::to_writer(v, deku::writer, ()), _ => Ok(()) }")]
     UnknownVersion(UnknownVersion),
 }
@@ -27,6 +29,7 @@ impl crate::rt::Dump for Diag0x1544Body {
     fn dump(&self, o: &mut String) {
         match self {
             Diag0x1544Body::V02(v) => crate::rt::Dump::dump(v, o),
+            Diag0x1544Body::V01(v) => crate::rt::Dump::dump(v, o),
             Diag0x1544Body::UnknownVersion(v) => crate::rt::Dump::dump(v, o),
         }
     }
@@ -117,6 +120,40 @@ impl crate::rt::Dump for V02 {
         crate::rt::Dump::dump(&self.body_rest, o);
         o.push_str(",\"body_short_tail\":");
         crate::rt::Dump::dump(&self.body_short_tail, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V01 {
+    pub client_event_raw: u8,
+    #[deku(endian = "little")]
+    pub num_constellations: u32,
+    #[deku(endian = "little")]
+    pub format_type: u32,
+    #[deku(endian = "little")]
+    pub constellation_mask: u32,
+    #[deku(endian = "little")]
+    pub ref_value: u32,
+    #[deku(endian = "little")]
+    pub open_client_count: u32,
+}
+
+impl crate::rt::Dump for V01 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"client_event_raw\":");
+        crate::rt::Dump::dump(&self.client_event_raw, o);
+        o.push_str(",\"num_constellations\":");
+        crate::rt::Dump::dump(&self.num_constellations, o);
+        o.push_str(",\"format_type\":");
+        crate::rt::Dump::dump(&self.format_type, o);
+        o.push_str(",\"constellation_mask\":");
+        crate::rt::Dump::dump(&self.constellation_mask, o);
+        o.push_str(",\"ref_value\":");
+        crate::rt::Dump::dump(&self.ref_value, o);
+        o.push_str(",\"open_client_count\":");
+        crate::rt::Dump::dump(&self.open_client_count, o);
         o.push('}');
     }
 }

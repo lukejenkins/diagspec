@@ -21,8 +21,10 @@ class diag_0xb8dd_t : public kaitai::kstruct {
 public:
     class word_pair_t;
     class chain_v06_t;
+    class chain_v0b_t;
     class v07_t;
     class v06_t;
+    class v0b_t;
     class unknown_version_t;
 
     diag_0xb8dd_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = nullptr, diag_0xb8dd_t* p__root = nullptr);
@@ -72,17 +74,44 @@ public:
 
     private:
         uint32_t m_ftl_snr;
-        uint32_t m_w1;
-        int32_t m_w2;
+        uint32_t m_ftl_snr_filt;
+        int32_t m_rsrp;
         diag_0xb8dd_t* m__root;
         diag_0xb8dd_t::v06_t* m__parent;
 
     public:
         uint32_t ftl_snr() const { return m_ftl_snr; }
-        uint32_t w1() const { return m_w1; }
-        int32_t w2() const { return m_w2; }
+        uint32_t ftl_snr_filt() const { return m_ftl_snr_filt; }
+        int32_t rsrp() const { return m_rsrp; }
         diag_0xb8dd_t* _root() const { return m__root; }
         diag_0xb8dd_t::v06_t* _parent() const { return m__parent; }
+    };
+
+    class chain_v0b_t : public kaitai::kstruct {
+
+    public:
+
+        chain_v0b_t(kaitai::kstream* p__io, diag_0xb8dd_t::v0b_t* p__parent = nullptr, diag_0xb8dd_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~chain_v0b_t();
+
+    private:
+        uint32_t m_ftl_snr;
+        int32_t m_ftl_snr_filt;
+        int32_t m_rsrp;
+        diag_0xb8dd_t* m__root;
+        diag_0xb8dd_t::v0b_t* m__parent;
+
+    public:
+        uint32_t ftl_snr() const { return m_ftl_snr; }
+        int32_t ftl_snr_filt() const { return m_ftl_snr_filt; }
+        int32_t rsrp() const { return m_rsrp; }
+        diag_0xb8dd_t* _root() const { return m__root; }
+        diag_0xb8dd_t::v0b_t* _parent() const { return m__parent; }
     };
 
     class v07_t : public kaitai::kstruct {
@@ -110,6 +139,13 @@ public:
 
     public:
         int32_t sfn_word_hi6();
+
+    private:
+        bool f_pci;
+        int32_t m_pci;
+
+    public:
+        int32_t pci();
 
     private:
         uint8_t m_hdr_b1;
@@ -199,6 +235,13 @@ public:
         int32_t sfn_word_hi6();
 
     private:
+        bool f_pci;
+        int32_t m_pci;
+
+    public:
+        int32_t pci();
+
+    private:
         uint8_t m_hdr_b1;
         uint8_t m_hdr_b2;
         uint8_t m_hdr_b3;
@@ -243,6 +286,98 @@ public:
         std::string raw_136() const { return m_raw_136; }
         uint32_t word_192() const { return m_word_192; }
         std::string reserved_196() const { return m_reserved_196; }
+        std::vector<std::string>* rx_blocks() const { return m_rx_blocks.get(); }
+        std::string trailing() const { return m_trailing; }
+        diag_0xb8dd_t* _root() const { return m__root; }
+        diag_0xb8dd_t* _parent() const { return m__parent; }
+    };
+
+    class v0b_t : public kaitai::kstruct {
+
+    public:
+
+        v0b_t(kaitai::kstream* p__io, diag_0xb8dd_t* p__parent = nullptr, diag_0xb8dd_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v0b_t();
+
+    private:
+        bool f_sfn;
+        int32_t m_sfn;
+
+    public:
+        int32_t sfn();
+
+    private:
+        bool f_sfn_word_hi6;
+        int32_t m_sfn_word_hi6;
+
+    public:
+        int32_t sfn_word_hi6();
+
+    private:
+        bool f_pci;
+        int32_t m_pci;
+
+    public:
+        int32_t pci();
+
+    private:
+        uint8_t m_hdr_b1;
+        uint8_t m_hdr_b2;
+        uint8_t m_hdr_b3;
+        uint16_t m_sfn_word;
+        uint16_t m_hdr_word6;
+        uint32_t m_hdr_word8;
+        uint32_t m_hdr_word12;
+        uint32_t m_hdr_word16;
+        uint32_t m_hdr_word20;
+        std::unique_ptr<std::vector<std::unique_ptr<diag_0xb8dd_t::word_pair_t>>> m_pairs_24;
+        std::unique_ptr<std::vector<uint32_t>> m_words_56;
+        int32_t m_xo_freq_error_q45;
+        uint32_t m_word_76;
+        std::unique_ptr<std::vector<std::unique_ptr<diag_0xb8dd_t::chain_v0b_t>>> m_chains;
+        uint32_t m_rf_freq_khz;
+        uint32_t m_rf_freq_khz_dup;
+        uint32_t m_nr_arfcn;
+        uint32_t m_word_140;
+        std::string m_raw_144;
+        uint32_t m_word_204;
+        uint32_t m_word_208;
+        uint32_t m_word_212;
+        std::unique_ptr<std::vector<int32_t>> m_words_216;
+        std::unique_ptr<std::vector<std::string>> m_rx_blocks;
+        std::string m_trailing;
+        diag_0xb8dd_t* m__root;
+        diag_0xb8dd_t* m__parent;
+
+    public:
+        uint8_t hdr_b1() const { return m_hdr_b1; }
+        uint8_t hdr_b2() const { return m_hdr_b2; }
+        uint8_t hdr_b3() const { return m_hdr_b3; }
+        uint16_t sfn_word() const { return m_sfn_word; }
+        uint16_t hdr_word6() const { return m_hdr_word6; }
+        uint32_t hdr_word8() const { return m_hdr_word8; }
+        uint32_t hdr_word12() const { return m_hdr_word12; }
+        uint32_t hdr_word16() const { return m_hdr_word16; }
+        uint32_t hdr_word20() const { return m_hdr_word20; }
+        std::vector<std::unique_ptr<diag_0xb8dd_t::word_pair_t>>* pairs_24() const { return m_pairs_24.get(); }
+        std::vector<uint32_t>* words_56() const { return m_words_56.get(); }
+        int32_t xo_freq_error_q45() const { return m_xo_freq_error_q45; }
+        uint32_t word_76() const { return m_word_76; }
+        std::vector<std::unique_ptr<diag_0xb8dd_t::chain_v0b_t>>* chains() const { return m_chains.get(); }
+        uint32_t rf_freq_khz() const { return m_rf_freq_khz; }
+        uint32_t rf_freq_khz_dup() const { return m_rf_freq_khz_dup; }
+        uint32_t nr_arfcn() const { return m_nr_arfcn; }
+        uint32_t word_140() const { return m_word_140; }
+        std::string raw_144() const { return m_raw_144; }
+        uint32_t word_204() const { return m_word_204; }
+        uint32_t word_208() const { return m_word_208; }
+        uint32_t word_212() const { return m_word_212; }
+        std::vector<int32_t>* words_216() const { return m_words_216.get(); }
         std::vector<std::string>* rx_blocks() const { return m_rx_blocks.get(); }
         std::string trailing() const { return m_trailing; }
         diag_0xb8dd_t* _root() const { return m__root; }

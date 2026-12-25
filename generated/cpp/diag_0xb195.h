@@ -24,8 +24,10 @@ public:
     class request_hdr8_t;
     class request_hdr12_t;
     class request_cell_t;
+    class response_hdr4_packed_t;
     class response_hdr4_t;
     class response_hdr8_t;
+    class packed_cell_t;
     class response_cell_t;
     class opaque_t;
     class unknown_version_t;
@@ -208,6 +210,58 @@ public:
         kaitai::kstruct* _parent() const { return m__parent; }
     };
 
+    class response_hdr4_packed_t : public kaitai::kstruct {
+
+    public:
+
+        response_hdr4_packed_t(uint16_t p_sp_size, kaitai::kstream* p__io, diag_0xb195_t::subpacket_t* p__parent = nullptr, diag_0xb195_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~response_hdr4_packed_t();
+
+    private:
+        bool f_cells_claimed;
+        int32_t m_cells_claimed;
+
+    public:
+        int32_t cells_claimed();
+
+    private:
+        bool f_cells_fit;
+        int32_t m_cells_fit;
+
+    public:
+        int32_t cells_fit();
+
+    private:
+        bool f_num_cells;
+        int32_t m_num_cells;
+
+    public:
+        int32_t num_cells();
+
+    private:
+        uint16_t m_earfcn;
+        uint16_t m_num_cells_word;
+        std::unique_ptr<std::vector<std::unique_ptr<diag_0xb195_t::packed_cell_t>>> m_cells;
+        std::string m_trailing;
+        uint16_t m_sp_size;
+        diag_0xb195_t* m__root;
+        diag_0xb195_t::subpacket_t* m__parent;
+
+    public:
+        uint16_t earfcn() const { return m_earfcn; }
+        uint16_t num_cells_word() const { return m_num_cells_word; }
+        std::vector<std::unique_ptr<diag_0xb195_t::packed_cell_t>>* cells() const { return m_cells.get(); }
+        std::string trailing() const { return m_trailing; }
+        uint16_t sp_size() const { return m_sp_size; }
+        diag_0xb195_t* _root() const { return m__root; }
+        diag_0xb195_t::subpacket_t* _parent() const { return m__parent; }
+    };
+
     class response_hdr4_t : public kaitai::kstruct {
 
     public:
@@ -319,6 +373,63 @@ public:
         uint16_t sp_size() const { return m_sp_size; }
         diag_0xb195_t* _root() const { return m__root; }
         diag_0xb195_t::subpacket_t* _parent() const { return m__parent; }
+    };
+
+    class packed_cell_t : public kaitai::kstruct {
+
+    public:
+
+        packed_cell_t(kaitai::kstream* p__io, diag_0xb195_t::response_hdr4_packed_t* p__parent = nullptr, diag_0xb195_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~packed_cell_t();
+
+    private:
+        bool f_pci;
+        int32_t m_pci;
+
+    public:
+        int32_t pci();
+
+    private:
+        bool f_pci_flags;
+        int32_t m_pci_flags;
+
+    public:
+        int32_t pci_flags();
+
+    private:
+        uint32_t m_pci_raw;
+        uint32_t m_word_4;
+        uint32_t m_word_8;
+        uint32_t m_word_12;
+        uint32_t m_word_16;
+        uint32_t m_reserved0;
+        uint16_t m_aux0;
+        uint16_t m_aux1;
+        uint32_t m_timing0;
+        uint32_t m_timing1;
+        uint32_t m_reserved1;
+        diag_0xb195_t* m__root;
+        diag_0xb195_t::response_hdr4_packed_t* m__parent;
+
+    public:
+        uint32_t pci_raw() const { return m_pci_raw; }
+        uint32_t word_4() const { return m_word_4; }
+        uint32_t word_8() const { return m_word_8; }
+        uint32_t word_12() const { return m_word_12; }
+        uint32_t word_16() const { return m_word_16; }
+        uint32_t reserved0() const { return m_reserved0; }
+        uint16_t aux0() const { return m_aux0; }
+        uint16_t aux1() const { return m_aux1; }
+        uint32_t timing0() const { return m_timing0; }
+        uint32_t timing1() const { return m_timing1; }
+        uint32_t reserved1() const { return m_reserved1; }
+        diag_0xb195_t* _root() const { return m__root; }
+        diag_0xb195_t::response_hdr4_packed_t* _parent() const { return m__parent; }
     };
 
     class response_cell_t : public kaitai::kstruct {

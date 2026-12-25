@@ -90,7 +90,7 @@ pub struct Subpacket {
     pub sp_ver: u8,
     #[deku(endian = "little")]
     pub sp_size: u16,
-    #[deku(reader = "if (*sp_size as i64) >= 4_i64 { crate::rt::read_sized(deku::reader, usize::try_from((*sp_size as i64) - 4_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?, (if ((*sp_id as i64) == 26_i64) && ((*sp_ver as i64) == 1_i64) { 6657_i64 } else { if ((*sp_id as i64) == 27_i64) && ((*sp_ver as i64) == 2_i64) { 6914_i64 } else { *sp_id as i64 } }, *sp_size as i64 as u16)).map(Some) } else { Ok(None) }", writer = "match body { Some(v) => crate::rt::write_sized(deku::writer, usize::try_from((*sp_size as i64) - 4_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?, v, (if ((*sp_id as i64) == 26_i64) && ((*sp_ver as i64) == 1_i64) { 6657_i64 } else { if ((*sp_id as i64) == 27_i64) && ((*sp_ver as i64) == 2_i64) { 6914_i64 } else { *sp_id as i64 } }, *sp_size as i64 as u16)), None => Ok(()) }")]
+    #[deku(reader = "if (*sp_size as i64) >= 4_i64 { crate::rt::read_sized(deku::reader, usize::try_from((*sp_size as i64) - 4_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?, (if ((*sp_id as i64) == 26_i64) && ((*sp_ver as i64) == 1_i64) { 6657_i64 } else { if ((*sp_id as i64) == 27_i64) && ((*sp_ver as i64) == 2_i64) { 6914_i64 } else { if ((*sp_id as i64) == 27_i64) && ((*sp_ver as i64) == 1_i64) { 6913_i64 } else { *sp_id as i64 } } }, *sp_size as i64 as u16)).map(Some) } else { Ok(None) }", writer = "match body { Some(v) => crate::rt::write_sized(deku::writer, usize::try_from((*sp_size as i64) - 4_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?, v, (if ((*sp_id as i64) == 26_i64) && ((*sp_ver as i64) == 1_i64) { 6657_i64 } else { if ((*sp_id as i64) == 27_i64) && ((*sp_ver as i64) == 2_i64) { 6914_i64 } else { if ((*sp_id as i64) == 27_i64) && ((*sp_ver as i64) == 1_i64) { 6913_i64 } else { *sp_id as i64 } } }, *sp_size as i64 as u16)), None => Ok(()) }")]
     pub body: Option<SubpacketBody>,
 }
 
@@ -101,6 +101,8 @@ pub enum SubpacketBody {
     RequestV1(#[deku(ctx = "arg0")] RequestV1),
     #[deku(id = "26")]
     RequestModern(#[deku(ctx = "arg0")] RequestModern),
+    #[deku(id = "6913")]
+    ResponseV1(#[deku(ctx = "arg0")] ResponseV1),
     #[deku(id = "6914")]
     ResponseV2(#[deku(ctx = "arg0")] ResponseV2),
     #[deku(id = "27")]
@@ -114,6 +116,7 @@ impl crate::rt::Dump for SubpacketBody {
         match self {
             SubpacketBody::RequestV1(v) => crate::rt::Dump::dump(v, o),
             SubpacketBody::RequestModern(v) => crate::rt::Dump::dump(v, o),
+            SubpacketBody::ResponseV1(v) => crate::rt::Dump::dump(v, o),
             SubpacketBody::ResponseV2(v) => crate::rt::Dump::dump(v, o),
             SubpacketBody::ResponseModern(v) => crate::rt::Dump::dump(v, o),
             SubpacketBody::Opaque(v) => crate::rt::Dump::dump(v, o),
@@ -132,6 +135,49 @@ impl crate::rt::Dump for Subpacket {
         crate::rt::Dump::dump(&self.sp_size, o);
         o.push_str(",\"body\":");
         crate::rt::Dump::dump(&self.body, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+#[deku(ctx = "sp_size: u16")]
+pub struct ResponseV1 {
+    #[deku(skip, default = "sp_size")]
+    pub sp_size: u16,
+    #[deku(endian = "little")]
+    pub earfcn: u16,
+    #[deku(endian = "little")]
+    pub num_cells: u16,
+    #[deku(reader = "{ let n = usize::try_from(if (*num_cells as i64) < (if (*sp_size as i64) >= 8_i64 { ((*sp_size as i64) - 8_i64) / 40_i64 } else { 0_i64 }) { *num_cells as i64 } else { if (*sp_size as i64) >= 8_i64 { ((*sp_size as i64) - 8_i64) / 40_i64 } else { 0_i64 } }).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?; let mut v = Vec::with_capacity(n.min(crate::rt::PREALLOC_MAX)); for _ in 0..n { v.push(PackedCell::from_reader_with_ctx(deku::reader, ())?); } Ok::<_, DekuError>(v) }", writer = "{ for x in cells.iter() { deku::DekuWriter::to_writer(x, deku::writer, ())?; } Ok::<_, DekuError>(()) }")]
+    pub cells: Vec<PackedCell>,
+    #[deku(read_all)]
+    pub trailing: Vec<u8>,
+}
+
+impl ResponseV1 {
+    pub fn cells_fit(&self) -> i64 {
+        if (self.sp_size as i64) >= 8_i64 { ((self.sp_size as i64) - 8_i64) / 40_i64 } else { 0_i64 }
+    }
+    pub fn n_cells(&self) -> i64 {
+        if (self.num_cells as i64) < self.cells_fit() { self.num_cells as i64 } else { self.cells_fit() }
+    }
+}
+
+impl crate::rt::Dump for ResponseV1 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"earfcn\":");
+        crate::rt::Dump::dump(&self.earfcn, o);
+        o.push_str(",\"num_cells\":");
+        crate::rt::Dump::dump(&self.num_cells, o);
+        o.push_str(",\"cells\":");
+        crate::rt::Dump::dump(&self.cells, o);
+        o.push_str(",\"trailing\":");
+        crate::rt::Dump::dump(&self.trailing, o);
+        o.push_str(",\"cells_fit\":");
+        crate::rt::Dump::dump(&self.cells_fit(), o);
+        o.push_str(",\"n_cells\":");
+        crate::rt::Dump::dump(&self.n_cells(), o);
         o.push('}');
     }
 }
@@ -227,6 +273,69 @@ impl crate::rt::Dump for ResponseModern {
         crate::rt::Dump::dump(&self.cells_fit(), o);
         o.push_str(",\"n_cells\":");
         crate::rt::Dump::dump(&self.n_cells(), o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct PackedCell {
+    #[deku(endian = "little")]
+    pub pci_raw: u32,
+    #[deku(endian = "little")]
+    pub word_4: u32,
+    #[deku(endian = "little")]
+    pub word_8: u32,
+    #[deku(endian = "little")]
+    pub word_12: u32,
+    #[deku(endian = "little")]
+    pub word_16: u32,
+    #[deku(endian = "little")]
+    pub reserved0: u32,
+    #[deku(endian = "little")]
+    pub aux0: u16,
+    #[deku(endian = "little")]
+    pub aux1: u16,
+    #[deku(endian = "little")]
+    pub timing0: u32,
+    #[deku(endian = "little")]
+    pub timing1: u32,
+    #[deku(endian = "little")]
+    pub reserved1: u32,
+}
+
+impl PackedCell {
+    pub fn pci(&self) -> i64 {
+        (self.pci_raw as i64) & 511_i64
+    }
+}
+
+impl crate::rt::Dump for PackedCell {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"pci_raw\":");
+        crate::rt::Dump::dump(&self.pci_raw, o);
+        o.push_str(",\"word_4\":");
+        crate::rt::Dump::dump(&self.word_4, o);
+        o.push_str(",\"word_8\":");
+        crate::rt::Dump::dump(&self.word_8, o);
+        o.push_str(",\"word_12\":");
+        crate::rt::Dump::dump(&self.word_12, o);
+        o.push_str(",\"word_16\":");
+        crate::rt::Dump::dump(&self.word_16, o);
+        o.push_str(",\"reserved0\":");
+        crate::rt::Dump::dump(&self.reserved0, o);
+        o.push_str(",\"aux0\":");
+        crate::rt::Dump::dump(&self.aux0, o);
+        o.push_str(",\"aux1\":");
+        crate::rt::Dump::dump(&self.aux1, o);
+        o.push_str(",\"timing0\":");
+        crate::rt::Dump::dump(&self.timing0, o);
+        o.push_str(",\"timing1\":");
+        crate::rt::Dump::dump(&self.timing1, o);
+        o.push_str(",\"reserved1\":");
+        crate::rt::Dump::dump(&self.reserved1, o);
+        o.push_str(",\"pci\":");
+        crate::rt::Dump::dump(&self.pci(), o);
         o.push('}');
     }
 }

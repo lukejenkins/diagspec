@@ -15,6 +15,7 @@
 #               SDX55 FN980, MDM9250 MC7411, SDX20…  (dominant, cross-vendor)
 #   0x04  36 B  MDM9625 Foxconn T77W595 ONLY         earfcn u16@4, pci word u16@6
 #   0x03  32 B  MDM9200 MC7700 ONLY                  earfcn u16@4, pci word u16@6
+#   0x01  20 B  MDM9600 Pantech UML290 ONLY          earfcn u16@4, pci word u16@6
 #
 # THE v0x03 / MDM9200 16-BIT-IDENTITY PATTERN IS A FAMILY TRAIT, not a quirk:
 # sibling 0xB193's own v3 (also MDM9200 MC7700) likewise narrows earfcn to a u16
@@ -54,6 +55,26 @@
 #   aux_word_raw   u4@32   u4@28   u4@28   nothing; live (0 on MC7411, non-zero elsewhere)
 #   squal_word     u4@36   u4@32   -       squal_raw = (w >> 7) & 0x7f; 0..6 unnamed
 #   trailing       eos     eos     eos     surplus past the fixed size; empty on every fixture
+#
+# V0X01 (MDM9600, 20 B). The v0x03 16-bit identity, then only three u32
+# words at a coarser fixed point than the newer layouts (diaggrok v16):
+#
+#   field          v01     decoded from it (diaggrok enrichment)
+#   aux_b1_raw     [1]     nothing; 0x00 on every v01 fixture
+#   reserved_2     [2:4]   zero on every v01 fixture
+#   earfcn         u2@4    EARFCN
+#   pci_word       u2@6    pci = & 0x1ff, serving_priority = >> 9
+#   rsrp_word      u4@8    rsrp = bits 0..8 at 1/4 dB (9..17 a copy),
+#                          rsrq = bits 18..24 at 1/4 dB (25..31 a copy)
+#   rssi_word      u4@12   rssi = bits 0..7 at 1/2 dB
+#   aux_word_raw   u4@16   nothing; unlabelled
+#   trailing       eos     surplus past 20 B; empty on every fixture
+#
+# The word carrying both rsrp and rsrq keeps diaggrok's name, rsrp_word, so the
+# diff maps it one to one; diaggrok's rsrq_word is None on v0x01. There is no
+# second filter tap and no S-criterion word on this layout. The 1/4 and 1/2 dB
+# scales and their offsets are enrichment, grounded by diaggrok against the
+# firmware's own serving-cell and CM-layer prints.
 #
 # The pci mask is load-bearing on v0x05 (raw u16@8 = 3308 where the true PCI is
 # 236). pci / serving_priority / srxlev_raw / squal_raw are value instances
@@ -98,20 +119,20 @@
 # size and accepts a longer one, ignoring the surplus (its gate is a minimum;
 # a corpus walk found one ~200 B framing-debris record it accepts).
 # The types do the same structurally: a short record is a parse error, a long
-# one keeps its surplus in `trailing`. A version outside {3, 4, 5} lands in
+# one keeps its surplus in `trailing`. A version outside {1, 3, 4, 5} lands in
 # `unknown_version` with its bytes kept, where diaggrok declines. The
 # per-version test pins acceptance == diaggrok at every cut of every fixture
 # plus an extension; there is no length divergence to document.
 #
 # Grounded byte-for-byte against diaggrok's raw view (parsers/diag_0xb17f.py::
-# parse_0xb17f, v15) over the eight committed lte_ml1_serving_b17f_*.bin records.
+# parse_0xb17f, v16) over the eleven committed lte_ml1_serving_b17f_*.bin records.
 meta:
   id: diag_0xb17f
   title: DIAG log 0xB17F - LTE ML1 serving and neighbour cell measurement
   license: Apache-2.0
   endian: le
 seq:
-  - id: version             # [0] layout discriminator: 0x05 -> 40 B, 0x04 -> 36 B, 0x03 -> 32 B
+  - id: version             # [0] layout discriminator: 0x05 -> 40 B, 0x04 -> 36 B, 0x03 -> 32 B, 0x01 -> 20 B
     type: u1
   - id: body
     type:
@@ -120,6 +141,7 @@ seq:
         0x05: v05
         0x04: v04
         0x03: v03
+        0x01: v01
         _: unknown_version
 types:
   v05:
@@ -226,7 +248,38 @@ types:
         value: 'pci_word >> 9'
       srxlev_raw:
         value: '(srxlev_word >> 19) & 0x7f'
+  v01:
+    doc: 20 B MDM9600 record, 16-bit identity, then three u32 words.
+    seq:
+      - id: aux_b1_raw      # [1] unnamed; 0x00 on every v0x01 fixture
+        type: u1
+      - id: reserved_2      # [2:4] zero on every v0x01 fixture
+        type: u2
+      - id: earfcn          # [4:6] EARFCN, u16
+        type: u2
+      - id: pci_word        # [6:8] pci = low 9 bits, serving_priority = the bits above
+        type: u2
+      - id: rsrp_word       # [8:12] rsrp = bits 0..8, rsrq = bits 18..24 (each written twice)
+        type: u4
+      - id: rssi_word       # [12:16] rssi = bits 0..7
+        type: u4
+      - id: aux_word_raw    # [16:20] unlabelled
+        type: u4
+      - id: trailing        # surplus past 20 B; empty on every fixture
+        size-eos: true
+    instances:
+      pci:
+        value: 'pci_word & 0x1ff'
+      serving_priority:
+        value: 'pci_word >> 9'
   unknown_version:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x01: {f3: bound, fixtures: 3}
+  0x03: {f3: bound, verdict: ground, fixtures: 2}
+  0x04: {f3: bound, fixtures: 2}
+  0x05: {f3: bound, verdict: corroborate, fixtures: 4}

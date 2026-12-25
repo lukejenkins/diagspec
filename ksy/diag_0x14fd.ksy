@@ -8,6 +8,10 @@
 # of THREE layouts that share only the log code (diaggrok parsers/diag_0x14fd.py
 # carries the full grounding for every named field):
 #
+#   * version=0x01 -> 194 B MDM9615 (Sierra EM7355) ancestor of v0x03: three more
+#     single-byte cuts. Identity is byte-identical; the cell position sits at 84,
+#     the aux lat/lon quartet (v0x08's order and encoding, first populated here)
+#     at 152, the aux time at 174.
 #   * version=0x08 -> 218 B serving-cell record (SDX20 / MDM9x07 / MDM9x30 era):
 #     cell identity, a GPS-time <-> slow-clock anchor, the cell's LEARNED
 #     (cell-database) position, two auxiliary positions and an aux time.
@@ -17,7 +21,7 @@
 #   * version=0x0a -> 391 B (SDX55..SDX72) / 390 B (SDX24, SDX50M): the GNSS fix
 #     handed to the TLE, tagged with its serving cell. A different struct.
 #
-# v0x08 and v0x03 share `cell_head` ([1:38]: state, MCC/MNC/TAC, RAT, cell id
+# v0x08, v0x03 and v0x01 share `cell_head` ([1:38]: state, MCC/MNC/TAC, RAT, cell id
 # and the RAT-specific [30:38], an in-bytes switch on `rat`: 3 LTE pci/earfcn
 # u32 pair, 1 GSM arfcn/bsic/band, anything else raw), `cell_pos` (20 B) and
 # `aux_time` (7 B).
@@ -53,7 +57,7 @@ meta:
   license: Apache-2.0
   endian: le
 seq:
-  - id: version           # [0] Layer-1 gate: 0x08 (218 B) / 0x03 (197 B) / 0x0a (390|391 B)
+  - id: version           # [0] Layer-1 gate: 0x08 (218 B) / 0x03 (197 B) / 0x01 (194 B) / 0x0a (390|391 B)
     type: u1
   - id: body
     type:
@@ -61,11 +65,12 @@ seq:
       cases:
         0x08: v08
         0x03: v03
+        0x01: v01
         0x0a: v0a
         _: unknown_version
 types:
   cell_head:
-    doc: "[1:38] of v0x08 and v0x03 - byte-identical in both."
+    doc: "[1:38] of v0x08, v0x03 and v0x01 - byte-identical in all three."
     seq:
       - id: state             # [1] RF/session-state discriminator (0x05 / 0x02 / 0x01 / 0x03)
         type: u1
@@ -117,7 +122,7 @@ types:
       - id: raw_30            # [30:38] unrecognised RAT: kept, not guessed
         size: 8
   cell_pos:
-    doc: Serving-cell position from the TLM cell database (v0x08 [88:108], v0x03 [86:106]).
+    doc: Serving-cell position from the TLM cell database (v0x08 [88:108], v0x03 [86:106], v0x01 [84:104]).
     seq:
       - id: lat_raw           # +0 i32, LSB = 180 / 2^32 deg (diaggrok cell_lat_deg)
         type: s4
@@ -134,7 +139,7 @@ types:
       - id: gps_week          # +18
         type: u2
   aux_time:
-    doc: Aux time (v0x08 [187:194], v0x03 [177:184]).
+    doc: Aux time (v0x08 [187:194], v0x03 [177:184], v0x01 [174:181]).
     seq:
       - id: time_type         # +0 1 = GPS ms-of-week, 2 = modem ms tick
         type: u1
@@ -210,6 +215,37 @@ types:
         size: 13
       - id: trailing          # empty on every corpus record
         size-eos: true
+  v01:
+    doc: 194 B MDM9615 record (version byte + 193 B), diaggrok v9.
+    seq:
+      - id: head              # [1:38]
+        type: cell_head
+      - id: raw_38            # [38:42] [38] = byte2, [39] 0, [40:42] 0xffff (v0x03's 0x04 byte is cut)
+        size: 4
+      - id: raw_42            # [42:82] Block A: zero in every record, offsets unverified (one cut inside)
+        size: 40
+      - id: raw_82            # [82:84] u16 1 / 2 / 4, a function of byte2 (v0x03 [84:86])
+        size: 2
+      - id: cell_pos          # [84:104]
+        type: cell_pos
+      - id: raw_104           # [104:152] [108] = byte2 copy, [110:112] 0xffff
+        size: 48
+      - id: aux1_lat_raw      # [152:156] i32, cell_pos encoding; == the cell position when populated
+        type: s4
+      - id: aux2_lat_raw      # [156:160]
+        type: s4
+      - id: aux1_lon_raw      # [160:164]
+        type: s4
+      - id: aux2_lon_raw      # [164:168]
+        type: s4
+      - id: raw_168           # [168:174] [168] == 1 iff the aux slots are populated
+        size: 6
+      - id: aux_time          # [174:181]
+        type: aux_time
+      - id: raw_181           # [181:194] [183:185] 0xffff, [185] 9 with aux else 1
+        size: 13
+      - id: trailing          # empty on every corpus record
+        size-eos: true
   v0a:
     doc: 391 B / 390 B fix-tagged serving-cell record (version byte + 390 | 389 B).
     seq:
@@ -273,3 +309,10 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x01: {f3: bound, verdict: ground, fixtures: 2}
+  0x03: {f3: bound, verdict: ground, fixtures: 2}
+  0x08: {f3: bound, verdict: ground, fixtures: 2}
+  0x0a: {f3: bound, verdict: ground, fixtures: 4}

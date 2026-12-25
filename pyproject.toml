@@ -1,6 +1,6 @@
 [project]
 name = "diagspec"
-version = "2026.12.5"
+version = "2026.12.23"
 description = "Kaitai Struct layouts for Qualcomm DIAG log records, with clean-room .ksy to Python / C++ / Rust emitters"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "runtime/cpp/LICENSE"]
@@ -34,6 +34,7 @@ diagspec-emit = "diagspec.kaitai_emit:main"
 diagspec-rust-emit = "diagspec.rust_emit:main"
 diagspec-check-profile = "diagspec.check_ksy_profile:main"
 diagspec-catalog = "diagspec.catalog:main"
+diagspec-filter = "diagspec.version_filter:main"
 
 [project.urls]
 Homepage = "https://github.com/lukejenkins/diagspec"

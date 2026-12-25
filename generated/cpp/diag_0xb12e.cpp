@@ -18,6 +18,10 @@ void diag_0xb12e_t::_read() {
         m_body = std::unique_ptr<diag_0xb12e_t::v02_v65_t>(new diag_0xb12e_t::v02_v65_t(m__io, this, m__root));
         break;
     }
+    case 3: {
+        m_body = std::unique_ptr<diag_0xb12e_t::v03_t>(new diag_0xb12e_t::v03_t(m__io, this, m__root));
+        break;
+    }
     case 101: {
         m_body = std::unique_ptr<diag_0xb12e_t::v02_v65_t>(new diag_0xb12e_t::v02_v65_t(m__io, this, m__root));
         break;
@@ -65,6 +69,31 @@ void diag_0xb12e_t::v02_v65_t::_read() {
 diag_0xb12e_t::v02_v65_t::~v02_v65_t() {
 }
 
+diag_0xb12e_t::v03_t::v03_t(kaitai::kstream* p__io, diag_0xb12e_t* p__parent, diag_0xb12e_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0xb12e_t::v03_t::_read() {
+    m_pci_word = m__io->read_u2le();
+    m_hdr_gap_a_raw = m__io->read_bytes(1);
+    m_freq_offset = m__io->read_s2le();
+    m_hdr_unk_a = m__io->read_u1();
+    m_hdr_gap_b_raw = m__io->read_bytes(1);
+    m_hypotheses = std::unique_ptr<std::vector<std::unique_ptr<diag_0xb12e_t::hypothesis_v03_t>>>(new std::vector<std::unique_ptr<diag_0xb12e_t::hypothesis_v03_t>>());
+    const int l_hypotheses = 12;
+    for (int i = 0; i < l_hypotheses; i++) {
+        m_hypotheses->push_back(std::unique_ptr<diag_0xb12e_t::hypothesis_v03_t>(new diag_0xb12e_t::hypothesis_v03_t(m__io, this, m__root)));
+    }
+    m_trailer_unk = m__io->read_u1();
+    m_tail_raw = m__io->read_bytes(127);
+    m_trailing = m__io->read_bytes_full();
+}
+
+diag_0xb12e_t::v03_t::~v03_t() {
+}
+
 diag_0xb12e_t::v79_v8e_t::v79_v8e_t(kaitai::kstream* p__io, diag_0xb12e_t* p__parent, diag_0xb12e_t* p__root) : kaitai::kstruct(p__io) {
     m__parent = p__parent;
     m__root = p__root;
@@ -104,6 +133,26 @@ void diag_0xb12e_t::hypothesis_t::_read() {
 }
 
 diag_0xb12e_t::hypothesis_t::~hypothesis_t() {
+}
+
+diag_0xb12e_t::hypothesis_v03_t::hypothesis_v03_t(kaitai::kstream* p__io, diag_0xb12e_t::v03_t* p__parent, diag_0xb12e_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0xb12e_t::hypothesis_v03_t::_read() {
+    m_idx_raw = m__io->read_u1();
+    m_metric = m__io->read_u2le();
+    m_pad = m__io->read_u1();
+    m_metric_b = m__io->read_u2le();
+    m_aux_a = m__io->read_u1();
+    m_pad_b = m__io->read_u1();
+    m_aux_b = m__io->read_u1();
+    m_pad_c = m__io->read_bytes(3);
+}
+
+diag_0xb12e_t::hypothesis_v03_t::~hypothesis_v03_t() {
 }
 
 diag_0xb12e_t::unknown_version_t::unknown_version_t(kaitai::kstream* p__io, diag_0xb12e_t* p__parent, diag_0xb12e_t* p__root) : kaitai::kstruct(p__io) {

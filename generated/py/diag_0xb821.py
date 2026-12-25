@@ -431,6 +431,15 @@ class Diag0xb821(KaitaiStruct):
             return getattr(self, '_m_sfn', None)
 
         @property
+        def subframe(self):
+            if hasattr(self, '_m_subframe'):
+                return self._m_subframe
+
+            self._m_subframe = ((self.sfn_subfn_raw >> 3) & 15)
+
+            return getattr(self, '_m_subframe', None)
+
+        @property
         def sfn_stamped(self):
             if hasattr(self, '_m_sfn_stamped'):
                 return self._m_sfn_stamped

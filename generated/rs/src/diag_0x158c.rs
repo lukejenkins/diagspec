@@ -48,25 +48,28 @@ pub struct V01 {
     pub sub_version: u8,
     #[deku(count = "usize::try_from(3_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
     pub reserved0: Vec<u8>,
-    pub seq_num: u8,
-    #[deku(count = "usize::try_from(3_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
-    pub reserved1: Vec<u8>,
     #[deku(endian = "little")]
-    pub metric_a: i32,
+    pub adc_channel: u32,
     #[deku(endian = "little")]
-    pub metric_b: i32,
+    pub physical: i32,
     #[deku(endian = "little")]
-    pub metric_c: u32,
+    pub percent: i32,
     #[deku(endian = "little")]
-    pub metric_d: u32,
-    #[deku(count = "usize::try_from(16_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
-    pub reserved2: Vec<u8>,
-    pub flags: u8,
-    #[deku(count = "usize::try_from(3_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
-    pub reserved3a: Vec<u8>,
-    pub aux_b45_raw: u8,
-    #[deku(count = "usize::try_from(3_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
-    pub reserved3b: Vec<u8>,
+    pub microvolts: u32,
+    #[deku(endian = "little")]
+    pub adc_code: u32,
+    #[deku(endian = "little")]
+    pub ref_gnd_code: u32,
+    #[deku(endian = "little")]
+    pub ref_vdd_code: u32,
+    #[deku(endian = "little")]
+    pub ref_625mv_code: u32,
+    #[deku(endian = "little")]
+    pub ref_1250mv_code: u32,
+    #[deku(endian = "little")]
+    pub flags: u32,
+    #[deku(endian = "little")]
+    pub cal_present: u32,
 }
 
 impl crate::rt::Dump for V01 {
@@ -76,28 +79,28 @@ impl crate::rt::Dump for V01 {
         crate::rt::Dump::dump(&self.sub_version, o);
         o.push_str(",\"reserved0\":");
         crate::rt::Dump::dump(&self.reserved0, o);
-        o.push_str(",\"seq_num\":");
-        crate::rt::Dump::dump(&self.seq_num, o);
-        o.push_str(",\"reserved1\":");
-        crate::rt::Dump::dump(&self.reserved1, o);
-        o.push_str(",\"metric_a\":");
-        crate::rt::Dump::dump(&self.metric_a, o);
-        o.push_str(",\"metric_b\":");
-        crate::rt::Dump::dump(&self.metric_b, o);
-        o.push_str(",\"metric_c\":");
-        crate::rt::Dump::dump(&self.metric_c, o);
-        o.push_str(",\"metric_d\":");
-        crate::rt::Dump::dump(&self.metric_d, o);
-        o.push_str(",\"reserved2\":");
-        crate::rt::Dump::dump(&self.reserved2, o);
+        o.push_str(",\"adc_channel\":");
+        crate::rt::Dump::dump(&self.adc_channel, o);
+        o.push_str(",\"physical\":");
+        crate::rt::Dump::dump(&self.physical, o);
+        o.push_str(",\"percent\":");
+        crate::rt::Dump::dump(&self.percent, o);
+        o.push_str(",\"microvolts\":");
+        crate::rt::Dump::dump(&self.microvolts, o);
+        o.push_str(",\"adc_code\":");
+        crate::rt::Dump::dump(&self.adc_code, o);
+        o.push_str(",\"ref_gnd_code\":");
+        crate::rt::Dump::dump(&self.ref_gnd_code, o);
+        o.push_str(",\"ref_vdd_code\":");
+        crate::rt::Dump::dump(&self.ref_vdd_code, o);
+        o.push_str(",\"ref_625mv_code\":");
+        crate::rt::Dump::dump(&self.ref_625mv_code, o);
+        o.push_str(",\"ref_1250mv_code\":");
+        crate::rt::Dump::dump(&self.ref_1250mv_code, o);
         o.push_str(",\"flags\":");
         crate::rt::Dump::dump(&self.flags, o);
-        o.push_str(",\"reserved3a\":");
-        crate::rt::Dump::dump(&self.reserved3a, o);
-        o.push_str(",\"aux_b45_raw\":");
-        crate::rt::Dump::dump(&self.aux_b45_raw, o);
-        o.push_str(",\"reserved3b\":");
-        crate::rt::Dump::dump(&self.reserved3b, o);
+        o.push_str(",\"cal_present\":");
+        crate::rt::Dump::dump(&self.cal_present, o);
         o.push('}');
     }
 }

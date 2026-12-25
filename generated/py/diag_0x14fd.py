@@ -26,6 +26,8 @@ class Diag0x14fd(KaitaiStruct):
             self.body = Diag0x14fd.V08(self._io, self, self._root)
         elif _on == 3:
             self.body = Diag0x14fd.V03(self._io, self, self._root)
+        elif _on == 1:
+            self.body = Diag0x14fd.V01(self._io, self, self._root)
         elif _on == 10:
             self.body = Diag0x14fd.V0a(self._io, self, self._root)
         else:
@@ -182,6 +184,31 @@ class Diag0x14fd(KaitaiStruct):
             self.raw_173 = self._io.read_bytes(4)
             self.aux_time = Diag0x14fd.AuxTime(self._io, self, self._root)
             self.raw_184 = self._io.read_bytes(13)
+            self.trailing = self._io.read_bytes_full()
+
+
+    class V01(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0x14fd.V01, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.head = Diag0x14fd.CellHead(self._io, self, self._root)
+            self.raw_38 = self._io.read_bytes(4)
+            self.raw_42 = self._io.read_bytes(40)
+            self.raw_82 = self._io.read_bytes(2)
+            self.cell_pos = Diag0x14fd.CellPos(self._io, self, self._root)
+            self.raw_104 = self._io.read_bytes(48)
+            self.aux1_lat_raw = self._io.read_s4le()
+            self.aux2_lat_raw = self._io.read_s4le()
+            self.aux1_lon_raw = self._io.read_s4le()
+            self.aux2_lon_raw = self._io.read_s4le()
+            self.raw_168 = self._io.read_bytes(6)
+            self.aux_time = Diag0x14fd.AuxTime(self._io, self, self._root)
+            self.raw_181 = self._io.read_bytes(13)
             self.trailing = self._io.read_bytes_full()
 
 

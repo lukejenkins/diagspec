@@ -26,6 +26,8 @@ class Diag0xb180(KaitaiStruct):
             self.body = Diag0xb180.V05(self._io, self, self._root)
         elif _on == 4:
             self.body = Diag0xb180.V04(self._io, self, self._root)
+        elif _on == 2:
+            self.body = Diag0xb180.V02(self._io, self, self._root)
         else:
             self.body = Diag0xb180.UnknownVersion(self._io, self, self._root)
 
@@ -87,6 +89,130 @@ class Diag0xb180(KaitaiStruct):
                 self.layout = Diag0xb180.Mc7700Shaped(self._io, self, self._root)
             else:
                 self.layout = Diag0xb180.OpaqueTail(self._io, self, self._root)
+
+
+    class V02(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb180.V02, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.subtag = self._io.read_u1()
+            self.reserved_2 = self._io.read_u2le()
+            self.earfcn = self._io.read_u2le()
+            self.cell_count_field = self._io.read_u2le()
+            self.slots = []
+            while not self._io.is_eof():
+                self.slots.append(Diag0xb180.Block20(self._io, self, self._root))
+
+        @property
+        def count_n(self):
+            if hasattr(self, '_m_count_n'):
+                return self._m_count_n
+
+            self._m_count_n = (self.cell_count_field >> 6)
+
+            return getattr(self, '_m_count_n', None)
+
+        @property
+        def count_low6(self):
+            if hasattr(self, '_m_count_low6'):
+                return self._m_count_low6
+
+            self._m_count_low6 = (self.cell_count_field & 63)
+
+            return getattr(self, '_m_count_low6', None)
+
+
+    class Block20(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb180.Block20, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.w0 = self._io.read_u4le()
+            self.w1 = self._io.read_u4le()
+            self.w2 = self._io.read_u4le()
+            self.w3 = self._io.read_u4le()
+            self.w4 = self._io.read_u4le()
+
+        @property
+        def pci(self):
+            if hasattr(self, '_m_pci'):
+                return self._m_pci
+
+            self._m_pci = (self.w0 & 511)
+
+            return getattr(self, '_m_pci', None)
+
+        @property
+        def w0_flags_raw(self):
+            if hasattr(self, '_m_w0_flags_raw'):
+                return self._m_w0_flags_raw
+
+            self._m_w0_flags_raw = ((self.w0 >> 15) & 3)
+
+            return getattr(self, '_m_w0_flags_raw', None)
+
+        @property
+        def rsrp_raw(self):
+            if hasattr(self, '_m_rsrp_raw'):
+                return self._m_rsrp_raw
+
+            self._m_rsrp_raw = (self.w1 & 511)
+
+            return getattr(self, '_m_rsrp_raw', None)
+
+        @property
+        def rsrq_raw(self):
+            if hasattr(self, '_m_rsrq_raw'):
+                return self._m_rsrq_raw
+
+            self._m_rsrq_raw = ((self.w1 >> 9) & 127)
+
+            return getattr(self, '_m_rsrq_raw', None)
+
+        @property
+        def rsrp_coarse_raw(self):
+            if hasattr(self, '_m_rsrp_coarse_raw'):
+                return self._m_rsrp_coarse_raw
+
+            self._m_rsrp_coarse_raw = ((self.w1 >> 23) & 31)
+
+            return getattr(self, '_m_rsrp_coarse_raw', None)
+
+        @property
+        def w1_hi_raw(self):
+            if hasattr(self, '_m_w1_hi_raw'):
+                return self._m_w1_hi_raw
+
+            self._m_w1_hi_raw = ((self.w1 >> 28) & 15)
+
+            return getattr(self, '_m_w1_hi_raw', None)
+
+        @property
+        def ttl_ref_time_ant0(self):
+            if hasattr(self, '_m_ttl_ref_time_ant0'):
+                return self._m_ttl_ref_time_ant0
+
+            self._m_ttl_ref_time_ant0 = ((self.w3 >> 11) & 524287)
+
+            return getattr(self, '_m_ttl_ref_time_ant0', None)
+
+        @property
+        def ttl_ref_time_ant1(self):
+            if hasattr(self, '_m_ttl_ref_time_ant1'):
+                return self._m_ttl_ref_time_ant1
+
+            self._m_ttl_ref_time_ant1 = ((self.w4 >> 11) & 524287)
+
+            return getattr(self, '_m_ttl_ref_time_ant1', None)
 
 
     class Blocks32(KaitaiStruct):

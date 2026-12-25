@@ -21,6 +21,10 @@ class diag_0x1350_t : public kaitai::kstruct {
 public:
     class v05_t;
     class v06_t;
+    class v06_1x_t;
+    class v06_hdr_t;
+    class v06_mdm9600_t;
+    class v06_mdm9600_slot_t;
     class v05_entry_t;
     class v05_entry_tail_t;
     class v06_entry_t;
@@ -88,15 +92,49 @@ public:
         ~v06_t();
 
     private:
-        uint8_t m_const_06;
-        uint8_t m_reserved_2;
-        std::string m_hdr_var7;
-        std::string m_reserved_10;
+        uint8_t m_record_kind;
+        uint8_t m_byte_2;
+        std::string m_hdr_var4;
+        uint32_t m_sys_time_lo;
+        uint16_t m_sys_time_hi;
         uint8_t m_const_13;
         uint8_t m_flag14;
         std::string m_reserved_15;
         std::unique_ptr<diag_0x1350_t::v06_entry_t> m_hdr_slot;
-        std::string m_marker_a;
+        uint16_t m_marker_word;
+        std::unique_ptr<kaitai::kstruct> m_form;
+        diag_0x1350_t* m__root;
+        diag_0x1350_t* m__parent;
+
+    public:
+        uint8_t record_kind() const { return m_record_kind; }
+        uint8_t byte_2() const { return m_byte_2; }
+        std::string hdr_var4() const { return m_hdr_var4; }
+        uint32_t sys_time_lo() const { return m_sys_time_lo; }
+        uint16_t sys_time_hi() const { return m_sys_time_hi; }
+        uint8_t const_13() const { return m_const_13; }
+        uint8_t flag14() const { return m_flag14; }
+        std::string reserved_15() const { return m_reserved_15; }
+        diag_0x1350_t::v06_entry_t* hdr_slot() const { return m_hdr_slot.get(); }
+        uint16_t marker_word() const { return m_marker_word; }
+        kaitai::kstruct* form() const { return m_form.get(); }
+        diag_0x1350_t* _root() const { return m__root; }
+        diag_0x1350_t* _parent() const { return m__parent; }
+    };
+
+    class v06_1x_t : public kaitai::kstruct {
+
+    public:
+
+        v06_1x_t(kaitai::kstream* p__io, diag_0x1350_t::v06_t* p__parent = nullptr, diag_0x1350_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v06_1x_t();
+
+    private:
         uint8_t m_cfg_b27;
         uint8_t m_marker_tail;
         uint8_t m_n_entries;
@@ -105,18 +143,9 @@ public:
         std::string m_trailer;
         std::string m_trailing;
         diag_0x1350_t* m__root;
-        diag_0x1350_t* m__parent;
+        diag_0x1350_t::v06_t* m__parent;
 
     public:
-        uint8_t const_06() const { return m_const_06; }
-        uint8_t reserved_2() const { return m_reserved_2; }
-        std::string hdr_var7() const { return m_hdr_var7; }
-        std::string reserved_10() const { return m_reserved_10; }
-        uint8_t const_13() const { return m_const_13; }
-        uint8_t flag14() const { return m_flag14; }
-        std::string reserved_15() const { return m_reserved_15; }
-        diag_0x1350_t::v06_entry_t* hdr_slot() const { return m_hdr_slot.get(); }
-        std::string marker_a() const { return m_marker_a; }
         uint8_t cfg_b27() const { return m_cfg_b27; }
         uint8_t marker_tail() const { return m_marker_tail; }
         uint8_t n_entries() const { return m_n_entries; }
@@ -125,7 +154,112 @@ public:
         std::string trailer() const { return m_trailer; }
         std::string trailing() const { return m_trailing; }
         diag_0x1350_t* _root() const { return m__root; }
-        diag_0x1350_t* _parent() const { return m__parent; }
+        diag_0x1350_t::v06_t* _parent() const { return m__parent; }
+    };
+
+    class v06_hdr_t : public kaitai::kstruct {
+
+    public:
+
+        v06_hdr_t(kaitai::kstream* p__io, diag_0x1350_t::v06_t* p__parent = nullptr, diag_0x1350_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v06_hdr_t();
+
+    private:
+        uint16_t m_temp_mdegc;
+        uint8_t m_n_entries;
+        std::string m_reserved_30;
+        std::unique_ptr<std::vector<std::unique_ptr<diag_0x1350_t::v06_entry_t>>> m_entries;
+        std::string m_trailer;
+        std::string m_trailing;
+        diag_0x1350_t* m__root;
+        diag_0x1350_t::v06_t* m__parent;
+
+    public:
+        uint16_t temp_mdegc() const { return m_temp_mdegc; }
+        uint8_t n_entries() const { return m_n_entries; }
+        std::string reserved_30() const { return m_reserved_30; }
+        std::vector<std::unique_ptr<diag_0x1350_t::v06_entry_t>>* entries() const { return m_entries.get(); }
+        std::string trailer() const { return m_trailer; }
+        std::string trailing() const { return m_trailing; }
+        diag_0x1350_t* _root() const { return m__root; }
+        diag_0x1350_t::v06_t* _parent() const { return m__parent; }
+    };
+
+    class v06_mdm9600_t : public kaitai::kstruct {
+
+    public:
+
+        v06_mdm9600_t(kaitai::kstream* p__io, diag_0x1350_t::v06_t* p__parent = nullptr, diag_0x1350_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v06_mdm9600_t();
+
+    private:
+        std::string m_reserved_27;
+        uint8_t m_temp_degc;
+        std::string m_reserved_30;
+        uint8_t m_n_slots;
+        std::string m_reserved_34;
+        uint16_t m_band_class;
+        uint16_t m_channel;
+        uint16_t m_dl_freq_mhz;
+        std::string m_reserved_43;
+        std::unique_ptr<std::vector<std::unique_ptr<diag_0x1350_t::v06_mdm9600_slot_t>>> m_slots;
+        std::string m_trailing;
+        diag_0x1350_t* m__root;
+        diag_0x1350_t::v06_t* m__parent;
+
+    public:
+        std::string reserved_27() const { return m_reserved_27; }
+        uint8_t temp_degc() const { return m_temp_degc; }
+        std::string reserved_30() const { return m_reserved_30; }
+        uint8_t n_slots() const { return m_n_slots; }
+        std::string reserved_34() const { return m_reserved_34; }
+        uint16_t band_class() const { return m_band_class; }
+        uint16_t channel() const { return m_channel; }
+        uint16_t dl_freq_mhz() const { return m_dl_freq_mhz; }
+        std::string reserved_43() const { return m_reserved_43; }
+        std::vector<std::unique_ptr<diag_0x1350_t::v06_mdm9600_slot_t>>* slots() const { return m_slots.get(); }
+        std::string trailing() const { return m_trailing; }
+        diag_0x1350_t* _root() const { return m__root; }
+        diag_0x1350_t::v06_t* _parent() const { return m__parent; }
+    };
+
+    class v06_mdm9600_slot_t : public kaitai::kstruct {
+
+    public:
+
+        v06_mdm9600_slot_t(kaitai::kstream* p__io, diag_0x1350_t::v06_mdm9600_t* p__parent = nullptr, diag_0x1350_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v06_mdm9600_slot_t();
+
+    private:
+        uint16_t m_vco;
+        int16_t m_w1;
+        int16_t m_w2;
+        int16_t m_rot_q2;
+        diag_0x1350_t* m__root;
+        diag_0x1350_t::v06_mdm9600_t* m__parent;
+
+    public:
+        uint16_t vco() const { return m_vco; }
+        int16_t w1() const { return m_w1; }
+        int16_t w2() const { return m_w2; }
+        int16_t rot_q2() const { return m_rot_q2; }
+        diag_0x1350_t* _root() const { return m__root; }
+        diag_0x1350_t::v06_mdm9600_t* _parent() const { return m__parent; }
     };
 
     class v05_entry_t : public kaitai::kstruct {
@@ -188,7 +322,7 @@ public:
 
     public:
 
-        v06_entry_t(kaitai::kstream* p__io, diag_0x1350_t::v06_t* p__parent = nullptr, diag_0x1350_t* p__root = nullptr);
+        v06_entry_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = nullptr, diag_0x1350_t* p__root = nullptr);
 
     private:
         void _read();
@@ -202,7 +336,7 @@ public:
         int16_t m_w2;
         int16_t m_w3;
         diag_0x1350_t* m__root;
-        diag_0x1350_t::v06_t* m__parent;
+        kaitai::kstruct* m__parent;
 
     public:
         int16_t w0() const { return m_w0; }
@@ -210,7 +344,7 @@ public:
         int16_t w2() const { return m_w2; }
         int16_t w3() const { return m_w3; }
         diag_0x1350_t* _root() const { return m__root; }
-        diag_0x1350_t::v06_t* _parent() const { return m__parent; }
+        kaitai::kstruct* _parent() const { return m__parent; }
     };
 
     class unknown_version_t : public kaitai::kstruct {

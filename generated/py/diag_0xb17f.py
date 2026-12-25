@@ -28,6 +28,8 @@ class Diag0xb17f(KaitaiStruct):
             self.body = Diag0xb17f.V04(self._io, self, self._root)
         elif _on == 3:
             self.body = Diag0xb17f.V03(self._io, self, self._root)
+        elif _on == 1:
+            self.body = Diag0xb17f.V01(self._io, self, self._root)
         else:
             self.body = Diag0xb17f.UnknownVersion(self._io, self, self._root)
 
@@ -196,6 +198,43 @@ class Diag0xb17f(KaitaiStruct):
             self._m_srxlev_raw = ((self.srxlev_word >> 19) & 127)
 
             return getattr(self, '_m_srxlev_raw', None)
+
+
+    class V01(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb17f.V01, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.aux_b1_raw = self._io.read_u1()
+            self.reserved_2 = self._io.read_u2le()
+            self.earfcn = self._io.read_u2le()
+            self.pci_word = self._io.read_u2le()
+            self.rsrp_word = self._io.read_u4le()
+            self.rssi_word = self._io.read_u4le()
+            self.aux_word_raw = self._io.read_u4le()
+            self.trailing = self._io.read_bytes_full()
+
+        @property
+        def pci(self):
+            if hasattr(self, '_m_pci'):
+                return self._m_pci
+
+            self._m_pci = (self.pci_word & 511)
+
+            return getattr(self, '_m_pci', None)
+
+        @property
+        def serving_priority(self):
+            if hasattr(self, '_m_serving_priority'):
+                return self._m_serving_priority
+
+            self._m_serving_priority = (self.pci_word >> 9)
+
+            return getattr(self, '_m_serving_priority', None)
 
 
     class UnknownVersion(KaitaiStruct):

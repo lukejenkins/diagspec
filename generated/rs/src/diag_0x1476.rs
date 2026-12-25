@@ -17,6 +17,8 @@ pub struct Diag0x1476 {
 #[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
 #[deku(ctx = "id: i64, arg0: u8, arg1: u8, arg2: u8", id = "id")]
 pub enum Diag0x1476Body {
+    #[deku(id = "0")]
+    V00(V00),
     #[deku(id = "2")]
     V02(V02),
     #[deku(id = "4")]
@@ -50,6 +52,7 @@ pub enum Diag0x1476Body {
 impl crate::rt::Dump for Diag0x1476Body {
     fn dump(&self, o: &mut String) {
         match self {
+            Diag0x1476Body::V00(v) => crate::rt::Dump::dump(v, o),
             Diag0x1476Body::V02(v) => crate::rt::Dump::dump(v, o),
             Diag0x1476Body::CompactId4(v) => crate::rt::Dump::dump(v, o),
             Diag0x1476Body::CompactId6(v) => crate::rt::Dump::dump(v, o),
@@ -182,6 +185,82 @@ impl crate::rt::Dump for PosTail {
         crate::rt::Dump::dump(&self.num_bds_svs, o);
         o.push_str(",\"total_bds_svs\":");
         crate::rt::Dump::dump(&self.total_bds_svs, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V00 {
+    #[deku(endian = "little")]
+    pub f_count: u32,
+    pub pos_source: u8,
+    #[deku(endian = "little")]
+    pub reserved1: u32,
+    #[deku(endian = "little")]
+    pub pos_vel_flag: u16,
+    #[deku(endian = "little")]
+    pub pos_vel_flag2: u32,
+    pub failure_code: u8,
+    #[deku(endian = "little")]
+    pub fix_events: u16,
+    #[deku(endian = "little")]
+    pub gps_week: u16,
+    #[deku(endian = "little")]
+    pub gps_tow_ms: u32,
+    pub glo_four_year: u8,
+    #[deku(endian = "little")]
+    pub glo_days: u16,
+    #[deku(endian = "little")]
+    pub glo_tow_ms: u32,
+    #[deku(endian = "little")]
+    pub pos_count: u32,
+    #[deku(endian = "little")]
+    pub lat_rad: f64,
+    #[deku(endian = "little")]
+    pub lon_rad: f64,
+    #[deku(endian = "little")]
+    pub alt_m: f32,
+    #[deku(read_all)]
+    pub trailer: Vec<u8>,
+}
+
+impl crate::rt::Dump for V00 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"f_count\":");
+        crate::rt::Dump::dump(&self.f_count, o);
+        o.push_str(",\"pos_source\":");
+        crate::rt::Dump::dump(&self.pos_source, o);
+        o.push_str(",\"reserved1\":");
+        crate::rt::Dump::dump(&self.reserved1, o);
+        o.push_str(",\"pos_vel_flag\":");
+        crate::rt::Dump::dump(&self.pos_vel_flag, o);
+        o.push_str(",\"pos_vel_flag2\":");
+        crate::rt::Dump::dump(&self.pos_vel_flag2, o);
+        o.push_str(",\"failure_code\":");
+        crate::rt::Dump::dump(&self.failure_code, o);
+        o.push_str(",\"fix_events\":");
+        crate::rt::Dump::dump(&self.fix_events, o);
+        o.push_str(",\"gps_week\":");
+        crate::rt::Dump::dump(&self.gps_week, o);
+        o.push_str(",\"gps_tow_ms\":");
+        crate::rt::Dump::dump(&self.gps_tow_ms, o);
+        o.push_str(",\"glo_four_year\":");
+        crate::rt::Dump::dump(&self.glo_four_year, o);
+        o.push_str(",\"glo_days\":");
+        crate::rt::Dump::dump(&self.glo_days, o);
+        o.push_str(",\"glo_tow_ms\":");
+        crate::rt::Dump::dump(&self.glo_tow_ms, o);
+        o.push_str(",\"pos_count\":");
+        crate::rt::Dump::dump(&self.pos_count, o);
+        o.push_str(",\"lat_rad\":");
+        crate::rt::Dump::dump(&self.lat_rad, o);
+        o.push_str(",\"lon_rad\":");
+        crate::rt::Dump::dump(&self.lon_rad, o);
+        o.push_str(",\"alt_m\":");
+        crate::rt::Dump::dump(&self.alt_m, o);
+        o.push_str(",\"trailer\":");
+        crate::rt::Dump::dump(&self.trailer, o);
         o.push('}');
     }
 }

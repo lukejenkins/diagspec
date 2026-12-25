@@ -23,6 +23,8 @@ pub enum Diag0x18aeBody {
     V04V05Id5(V04V05),
     #[deku(id = "6")]
     V06(V06),
+    #[deku(id = "7")]
+    V07(V07),
     #[deku(id = "8")]
     V08(V08),
     #[deku(id = "9")]
@@ -37,6 +39,7 @@ impl crate::rt::Dump for Diag0x18aeBody {
             Diag0x18aeBody::V04V05Id4(v) => crate::rt::Dump::dump(v, o),
             Diag0x18aeBody::V04V05Id5(v) => crate::rt::Dump::dump(v, o),
             Diag0x18aeBody::V06(v) => crate::rt::Dump::dump(v, o),
+            Diag0x18aeBody::V07(v) => crate::rt::Dump::dump(v, o),
             Diag0x18aeBody::V08(v) => crate::rt::Dump::dump(v, o),
             Diag0x18aeBody::V09(v) => crate::rt::Dump::dump(v, o),
             Diag0x18aeBody::UnknownVersion(v) => crate::rt::Dump::dump(v, o),
@@ -69,6 +72,8 @@ pub enum V04V05Ev {
     TimerCompact(TimerCompact),
     #[deku(id = "1")]
     SlotArray(SlotArray),
+    #[deku(id = "8")]
+    Gettic(Gettic),
     #[deku(id_pat = "_", writer = "match self { Self::OpaqueEvent(v) => deku::DekuWriter::to_writer(v, deku::writer, ()), _ => Ok(()) }")]
     OpaqueEvent(OpaqueEvent),
 }
@@ -78,6 +83,7 @@ impl crate::rt::Dump for V04V05Ev {
         match self {
             V04V05Ev::TimerCompact(v) => crate::rt::Dump::dump(v, o),
             V04V05Ev::SlotArray(v) => crate::rt::Dump::dump(v, o),
+            V04V05Ev::Gettic(v) => crate::rt::Dump::dump(v, o),
             V04V05Ev::OpaqueEvent(v) => crate::rt::Dump::dump(v, o),
         }
     }
@@ -123,6 +129,42 @@ impl crate::rt::Dump for V06Ev {
 }
 
 impl crate::rt::Dump for V06 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"event\":");
+        crate::rt::Dump::dump(&self.event, o);
+        o.push_str(",\"ev\":");
+        crate::rt::Dump::dump(&self.ev, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V07 {
+    pub event: u8,
+    #[deku(ctx = "*event as i64")]
+    pub ev: V07Ev,
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+#[deku(ctx = "id: i64", id = "id")]
+pub enum V07Ev {
+    #[deku(id = "8")]
+    Gettic(Gettic),
+    #[deku(id_pat = "_", writer = "match self { Self::OpaqueEvent(v) => deku::DekuWriter::to_writer(v, deku::writer, ()), _ => Ok(()) }")]
+    OpaqueEvent(OpaqueEvent),
+}
+
+impl crate::rt::Dump for V07Ev {
+    fn dump(&self, o: &mut String) {
+        match self {
+            V07Ev::Gettic(v) => crate::rt::Dump::dump(v, o),
+            V07Ev::OpaqueEvent(v) => crate::rt::Dump::dump(v, o),
+        }
+    }
+}
+
+impl crate::rt::Dump for V07 {
     fn dump(&self, o: &mut String) {
         o.push('{');
         o.push_str("\"event\":");
@@ -240,6 +282,36 @@ impl crate::rt::Dump for TimerCompact {
         crate::rt::Dump::dump(&self.b2, o);
         o.push_str(",\"timer_19m2\":");
         crate::rt::Dump::dump(&self.timer_19m2, o);
+        o.push_str(",\"tail\":");
+        crate::rt::Dump::dump(&self.tail, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct Gettic {
+    pub b2: u8,
+    #[deku(endian = "little")]
+    pub gettic_tic: u32,
+    #[deku(endian = "little")]
+    pub gettic_ms: u32,
+    #[deku(endian = "little")]
+    pub gettic_u32_11: u32,
+    #[deku(read_all)]
+    pub tail: Vec<u8>,
+}
+
+impl crate::rt::Dump for Gettic {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"b2\":");
+        crate::rt::Dump::dump(&self.b2, o);
+        o.push_str(",\"gettic_tic\":");
+        crate::rt::Dump::dump(&self.gettic_tic, o);
+        o.push_str(",\"gettic_ms\":");
+        crate::rt::Dump::dump(&self.gettic_ms, o);
+        o.push_str(",\"gettic_u32_11\":");
+        crate::rt::Dump::dump(&self.gettic_u32_11, o);
         o.push_str(",\"tail\":");
         crate::rt::Dump::dump(&self.tail, o);
         o.push('}');

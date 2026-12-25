@@ -20,7 +20,7 @@ that turn them into Python, C++ and Rust parsers.
   every log code with the wire versions its spec decodes, generated from the specs.
 
 <!-- diagspec-catalog: totals (generated: run `diagspec-catalog --all`) -->
-**79 log codes and 187 log code versions**: 76 codes decode 187 (code, version) layouts, and 3 codes have a single layout with no `version` field. 20 more specs cover the framing and containers around the records.
+**88 log codes and 234 log code versions**: 84 codes decode 234 (code, version) layouts, and 4 codes have a single layout with no `version` field. 20 more specs cover the framing and containers around the records.
 <!-- /diagspec-catalog -->
 
 The specs model the bytes only. Units, enum meanings and cross-record joins belong
@@ -40,6 +40,9 @@ diagspec-regen --all            # rewrite generated/py + generated/cpp
 diagspec-rust-emit --all        # rewrite generated/rs
 diagspec-emit --check           # exit 1 if generated/py or generated/cpp is stale
 diagspec-catalog --all          # rewrite generated/log-codes.md (--check: exit 1 if stale)
+diagspec-filter ksy/diag_0xb0c0.ksy --versions 0x14,0x1e --out mine/
+                                # one code's spec + Python / C++ / Rust parsers for chosen
+                                #   versions only (other versions keep their bytes, undecoded)
 pytest                          # the test suite (C++ and Rust legs skip without a compiler / cargo)
 ```
 

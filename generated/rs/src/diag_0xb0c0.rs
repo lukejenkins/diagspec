@@ -19,10 +19,14 @@ pub struct Diag0xb0c0 {
 pub enum Diag0xb0c0Body {
     #[deku(id = "20")]
     V20(V20),
+    #[deku(id = "1")]
+    NarrowId1(Narrow),
     #[deku(id = "2")]
-    Narrow(Narrow),
+    NarrowId2(Narrow),
+    #[deku(id = "6")]
+    NarrowRbId6(NarrowRb),
     #[deku(id = "7")]
-    NarrowRb(NarrowRb),
+    NarrowRbId7(NarrowRb),
     #[deku(id = "9")]
     WideId9(Wide),
     #[deku(id = "12")]
@@ -49,8 +53,10 @@ impl crate::rt::Dump for Diag0xb0c0Body {
     fn dump(&self, o: &mut String) {
         match self {
             Diag0xb0c0Body::V20(v) => crate::rt::Dump::dump(v, o),
-            Diag0xb0c0Body::Narrow(v) => crate::rt::Dump::dump(v, o),
-            Diag0xb0c0Body::NarrowRb(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb0c0Body::NarrowId1(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb0c0Body::NarrowId2(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb0c0Body::NarrowRbId6(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb0c0Body::NarrowRbId7(v) => crate::rt::Dump::dump(v, o),
             Diag0xb0c0Body::WideId9(v) => crate::rt::Dump::dump(v, o),
             Diag0xb0c0Body::WideIdc(v) => crate::rt::Dump::dump(v, o),
             Diag0xb0c0Body::WideIdd(v) => crate::rt::Dump::dump(v, o),

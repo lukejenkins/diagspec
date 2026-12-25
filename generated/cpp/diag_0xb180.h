@@ -21,6 +21,8 @@ class diag_0xb180_t : public kaitai::kstruct {
 public:
     class v05_t;
     class v04_t;
+    class v02_t;
+    class block20_t;
     class blocks32_t;
     class mc7700_shaped_t;
     class opaque_tail_t;
@@ -113,6 +115,138 @@ public:
         kaitai::kstruct* layout() const { return m_layout.get(); }
         diag_0xb180_t* _root() const { return m__root; }
         diag_0xb180_t* _parent() const { return m__parent; }
+    };
+
+    class v02_t : public kaitai::kstruct {
+
+    public:
+
+        v02_t(kaitai::kstream* p__io, diag_0xb180_t* p__parent = nullptr, diag_0xb180_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v02_t();
+
+    private:
+        bool f_count_n;
+        int32_t m_count_n;
+
+    public:
+        int32_t count_n();
+
+    private:
+        bool f_count_low6;
+        int32_t m_count_low6;
+
+    public:
+        int32_t count_low6();
+
+    private:
+        uint8_t m_subtag;
+        uint16_t m_reserved_2;
+        uint16_t m_earfcn;
+        uint16_t m_cell_count_field;
+        std::unique_ptr<std::vector<std::unique_ptr<diag_0xb180_t::block20_t>>> m_slots;
+        diag_0xb180_t* m__root;
+        diag_0xb180_t* m__parent;
+
+    public:
+        uint8_t subtag() const { return m_subtag; }
+        uint16_t reserved_2() const { return m_reserved_2; }
+        uint16_t earfcn() const { return m_earfcn; }
+        uint16_t cell_count_field() const { return m_cell_count_field; }
+        std::vector<std::unique_ptr<diag_0xb180_t::block20_t>>* slots() const { return m_slots.get(); }
+        diag_0xb180_t* _root() const { return m__root; }
+        diag_0xb180_t* _parent() const { return m__parent; }
+    };
+
+    class block20_t : public kaitai::kstruct {
+
+    public:
+
+        block20_t(kaitai::kstream* p__io, diag_0xb180_t::v02_t* p__parent = nullptr, diag_0xb180_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~block20_t();
+
+    private:
+        bool f_pci;
+        int32_t m_pci;
+
+    public:
+        int32_t pci();
+
+    private:
+        bool f_w0_flags_raw;
+        int32_t m_w0_flags_raw;
+
+    public:
+        int32_t w0_flags_raw();
+
+    private:
+        bool f_rsrp_raw;
+        int32_t m_rsrp_raw;
+
+    public:
+        int32_t rsrp_raw();
+
+    private:
+        bool f_rsrq_raw;
+        int32_t m_rsrq_raw;
+
+    public:
+        int32_t rsrq_raw();
+
+    private:
+        bool f_rsrp_coarse_raw;
+        int32_t m_rsrp_coarse_raw;
+
+    public:
+        int32_t rsrp_coarse_raw();
+
+    private:
+        bool f_w1_hi_raw;
+        int32_t m_w1_hi_raw;
+
+    public:
+        int32_t w1_hi_raw();
+
+    private:
+        bool f_ttl_ref_time_ant0;
+        int32_t m_ttl_ref_time_ant0;
+
+    public:
+        int32_t ttl_ref_time_ant0();
+
+    private:
+        bool f_ttl_ref_time_ant1;
+        int32_t m_ttl_ref_time_ant1;
+
+    public:
+        int32_t ttl_ref_time_ant1();
+
+    private:
+        uint32_t m_w0;
+        uint32_t m_w1;
+        uint32_t m_w2;
+        uint32_t m_w3;
+        uint32_t m_w4;
+        diag_0xb180_t* m__root;
+        diag_0xb180_t::v02_t* m__parent;
+
+    public:
+        uint32_t w0() const { return m_w0; }
+        uint32_t w1() const { return m_w1; }
+        uint32_t w2() const { return m_w2; }
+        uint32_t w3() const { return m_w3; }
+        uint32_t w4() const { return m_w4; }
+        diag_0xb180_t* _root() const { return m__root; }
+        diag_0xb180_t::v02_t* _parent() const { return m__parent; }
     };
 
     class blocks32_t : public kaitai::kstruct {

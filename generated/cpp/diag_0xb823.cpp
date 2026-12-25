@@ -14,6 +14,10 @@ diag_0xb823_t::diag_0xb823_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent,
 void diag_0xb823_t::_read() {
     m_version = m__io->read_u1();
     switch (version()) {
+    case 0: {
+        m_body = std::unique_ptr<diag_0xb823_t::v00_t>(new diag_0xb823_t::v00_t(m__io, this, m__root));
+        break;
+    }
     case 4: {
         m_body = std::unique_ptr<diag_0xb823_t::v04_t>(new diag_0xb823_t::v04_t(m__io, this, m__root));
         break;
@@ -34,6 +38,32 @@ void diag_0xb823_t::_read() {
 }
 
 diag_0xb823_t::~diag_0xb823_t() {
+}
+
+diag_0xb823_t::v00_t::v00_t(kaitai::kstream* p__io, diag_0xb823_t* p__parent, diag_0xb823_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0xb823_t::v00_t::_read() {
+    m_version_hi = m__io->read_u1();
+    m_version_major = m__io->read_u2le();
+    m_pci = m__io->read_u2le();
+    m_cell_id_merged = m__io->read_u8le();
+    m_nr_arfcn = m__io->read_u4le();
+    m_nr_arfcn_2 = m__io->read_u4le();
+    m_dl_bandwidth = m__io->read_u2le();
+    m_ul_bandwidth = m__io->read_u2le();
+    m_nci = m__io->read_u4le();
+    m_word_22 = m__io->read_u4le();
+    m_tail_0_5_raw = m__io->read_bytes(6);
+    m_tac = m__io->read_u4le();
+    m_nr_band = m__io->read_u2le();
+    m_trailing = m__io->read_bytes_full();
+}
+
+diag_0xb823_t::v00_t::~v00_t() {
 }
 
 diag_0xb823_t::v04_t::v04_t(kaitai::kstream* p__io, diag_0xb823_t* p__parent, diag_0xb823_t* p__root) : kaitai::kstruct(p__io) {

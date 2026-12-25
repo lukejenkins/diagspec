@@ -108,14 +108,22 @@ pub enum LogBody {
     Diag0xb0ee(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb0ee::Diag0xb0ee),
     #[deku(id = "0xb0ef")]
     Diag0xb0ef(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb0ef::Diag0xb0ef),
+    #[deku(id = "0xb110")]
+    Diag0xb110(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb110::Diag0xb110),
     #[deku(id = "0xb114")]
     Diag0xb114(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb114::Diag0xb114),
+    #[deku(id = "0xb12b")]
+    Diag0xb12b(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb12b::Diag0xb12b),
     #[deku(id = "0xb12e")]
     Diag0xb12e(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb12e::Diag0xb12e),
     #[deku(id = "0xb133")]
     Diag0xb133(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb133::Diag0xb133),
+    #[deku(id = "0xb13e")]
+    Diag0xb13e(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb13e::Diag0xb13e),
     #[deku(id = "0xb141")]
     Diag0xb141(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb141::Diag0xb141),
+    #[deku(id = "0xb14a")]
+    Diag0xb14a(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb14a::Diag0xb14a),
     #[deku(id = "0xb168")]
     Diag0xb168(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb168::Diag0xb168),
     #[deku(id = "0xb176")]
@@ -134,6 +142,12 @@ pub enum LogBody {
     Diag0xb195(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb195::Diag0xb195),
     #[deku(id = "0xb1a7")]
     Diag0xb1a7(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb1a7::Diag0xb1a7),
+    #[deku(id = "0xb30a")]
+    Diag0xb30a(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb30a::Diag0xb30a),
+    #[deku(id = "0xb315")]
+    Diag0xb315(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb315::Diag0xb315),
+    #[deku(id = "0xb368")]
+    Diag0xb368(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb368::Diag0xb368),
     #[deku(id = "0xb800")]
     Diag0xb800(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb800::Diag0xb800),
     #[deku(id = "0xb801")]
@@ -162,8 +176,12 @@ pub enum LogBody {
     Diag0xb88a(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb88a::Diag0xb88a),
     #[deku(id = "0xb8b5")]
     Diag0xb8b5(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb8b5::Diag0xb8b5),
+    #[deku(id = "0xb8c0")]
+    Diag0xb8c0(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb8c0::Diag0xb8c0),
     #[deku(id = "0xb8dd")]
     Diag0xb8dd(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb8dd::Diag0xb8dd),
+    #[deku(id = "0xb8ff")]
+    Diag0xb8ff(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb8ff::Diag0xb8ff),
     #[deku(id = "0xb97f")]
     Diag0xb97f(#[deku(ctx = "log_type, hdr_len")] crate::diag_0xb97f::Diag0xb97f),
 }
@@ -229,10 +247,14 @@ mod tests {
         (0xb0ed, |b| standalone::<crate::diag_0xb0ed::Diag0xb0ed>(b).map(LogBody::Diag0xb0ed)),
         (0xb0ee, |b| standalone::<crate::diag_0xb0ee::Diag0xb0ee>(b).map(LogBody::Diag0xb0ee)),
         (0xb0ef, |b| standalone::<crate::diag_0xb0ef::Diag0xb0ef>(b).map(LogBody::Diag0xb0ef)),
+        (0xb110, |b| standalone::<crate::diag_0xb110::Diag0xb110>(b).map(LogBody::Diag0xb110)),
         (0xb114, |b| standalone::<crate::diag_0xb114::Diag0xb114>(b).map(LogBody::Diag0xb114)),
+        (0xb12b, |b| standalone::<crate::diag_0xb12b::Diag0xb12b>(b).map(LogBody::Diag0xb12b)),
         (0xb12e, |b| standalone::<crate::diag_0xb12e::Diag0xb12e>(b).map(LogBody::Diag0xb12e)),
         (0xb133, |b| standalone::<crate::diag_0xb133::Diag0xb133>(b).map(LogBody::Diag0xb133)),
+        (0xb13e, |b| standalone::<crate::diag_0xb13e::Diag0xb13e>(b).map(LogBody::Diag0xb13e)),
         (0xb141, |b| standalone::<crate::diag_0xb141::Diag0xb141>(b).map(LogBody::Diag0xb141)),
+        (0xb14a, |b| standalone::<crate::diag_0xb14a::Diag0xb14a>(b).map(LogBody::Diag0xb14a)),
         (0xb168, |b| standalone::<crate::diag_0xb168::Diag0xb168>(b).map(LogBody::Diag0xb168)),
         (0xb176, |b| standalone::<crate::diag_0xb176::Diag0xb176>(b).map(LogBody::Diag0xb176)),
         (0xb179, |b| standalone::<crate::diag_0xb179::Diag0xb179>(b).map(LogBody::Diag0xb179)),
@@ -242,6 +264,9 @@ mod tests {
         (0xb193, |b| standalone::<crate::diag_0xb193::Diag0xb193>(b).map(LogBody::Diag0xb193)),
         (0xb195, |b| standalone::<crate::diag_0xb195::Diag0xb195>(b).map(LogBody::Diag0xb195)),
         (0xb1a7, |b| standalone::<crate::diag_0xb1a7::Diag0xb1a7>(b).map(LogBody::Diag0xb1a7)),
+        (0xb30a, |b| standalone::<crate::diag_0xb30a::Diag0xb30a>(b).map(LogBody::Diag0xb30a)),
+        (0xb315, |b| standalone::<crate::diag_0xb315::Diag0xb315>(b).map(LogBody::Diag0xb315)),
+        (0xb368, |b| standalone::<crate::diag_0xb368::Diag0xb368>(b).map(LogBody::Diag0xb368)),
         (0xb800, |b| standalone::<crate::diag_0xb800::Diag0xb800>(b).map(LogBody::Diag0xb800)),
         (0xb801, |b| standalone::<crate::diag_0xb801::Diag0xb801>(b).map(LogBody::Diag0xb801)),
         (0xb808, |b| standalone::<crate::diag_0xb808::Diag0xb808>(b).map(LogBody::Diag0xb808)),
@@ -256,7 +281,9 @@ mod tests {
         (0xb826, |b| standalone::<crate::diag_0xb826::Diag0xb826>(b).map(LogBody::Diag0xb826)),
         (0xb88a, |b| standalone::<crate::diag_0xb88a::Diag0xb88a>(b).map(LogBody::Diag0xb88a)),
         (0xb8b5, |b| standalone::<crate::diag_0xb8b5::Diag0xb8b5>(b).map(LogBody::Diag0xb8b5)),
+        (0xb8c0, |b| standalone::<crate::diag_0xb8c0::Diag0xb8c0>(b).map(LogBody::Diag0xb8c0)),
         (0xb8dd, |b| standalone::<crate::diag_0xb8dd::Diag0xb8dd>(b).map(LogBody::Diag0xb8dd)),
+        (0xb8ff, |b| standalone::<crate::diag_0xb8ff::Diag0xb8ff>(b).map(LogBody::Diag0xb8ff)),
         (0xb97f, |b| standalone::<crate::diag_0xb97f::Diag0xb97f>(b).map(LogBody::Diag0xb97f)),
     ];
 

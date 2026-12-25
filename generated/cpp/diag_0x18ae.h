@@ -21,10 +21,12 @@ class diag_0x18ae_t : public kaitai::kstruct {
 public:
     class v04_v05_t;
     class v06_t;
+    class v07_t;
     class v08_t;
     class v09_t;
     class gts_time_v09_t;
     class timer_compact_t;
+    class gettic_t;
     class slot_array_t;
     class slot_t;
     class timer16_t;
@@ -76,6 +78,31 @@ public:
 
     public:
         ~v06_t();
+
+    private:
+        uint8_t m_event;
+        std::unique_ptr<kaitai::kstruct> m_ev;
+        diag_0x18ae_t* m__root;
+        diag_0x18ae_t* m__parent;
+
+    public:
+        uint8_t event() const { return m_event; }
+        kaitai::kstruct* ev() const { return m_ev.get(); }
+        diag_0x18ae_t* _root() const { return m__root; }
+        diag_0x18ae_t* _parent() const { return m__parent; }
+    };
+
+    class v07_t : public kaitai::kstruct {
+
+    public:
+
+        v07_t(kaitai::kstream* p__io, diag_0x18ae_t* p__parent = nullptr, diag_0x18ae_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v07_t();
 
     private:
         uint8_t m_event;
@@ -194,6 +221,37 @@ public:
         std::string tail() const { return m_tail; }
         diag_0x18ae_t* _root() const { return m__root; }
         diag_0x18ae_t::v04_v05_t* _parent() const { return m__parent; }
+    };
+
+    class gettic_t : public kaitai::kstruct {
+
+    public:
+
+        gettic_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = nullptr, diag_0x18ae_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~gettic_t();
+
+    private:
+        uint8_t m_b2;
+        uint32_t m_gettic_tic;
+        uint32_t m_gettic_ms;
+        uint32_t m_gettic_u32_11;
+        std::string m_tail;
+        diag_0x18ae_t* m__root;
+        kaitai::kstruct* m__parent;
+
+    public:
+        uint8_t b2() const { return m_b2; }
+        uint32_t gettic_tic() const { return m_gettic_tic; }
+        uint32_t gettic_ms() const { return m_gettic_ms; }
+        uint32_t gettic_u32_11() const { return m_gettic_u32_11; }
+        std::string tail() const { return m_tail; }
+        diag_0x18ae_t* _root() const { return m__root; }
+        kaitai::kstruct* _parent() const { return m__parent; }
     };
 
     class slot_array_t : public kaitai::kstruct {

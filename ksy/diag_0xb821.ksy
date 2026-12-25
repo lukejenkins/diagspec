@@ -13,6 +13,12 @@
 # cell_global_id) is SEMANTICS and lives in diaggrok enrichment, out of the
 # raw-field diff.
 #
+# cell_global_id is NOT always a usable NCGI, so do not split it blindly. When
+# bits [27:0] are zero or a bit above 59 is set, it carries no identity: either a
+# PLMN with NCI 0 (often left over from the last SIB1 read), or the TCL MW513U
+# packing, PLMN << 36 ORed with NCI << 28, where the two overlap. diaggrok's
+# decode_ncgi returns None for both.
+#
 # Per-version profile: `version` (u32@0) switches to one
 # type per wire version diaggrok decodes, each reading its header SEQUENTIALLY
 # at that version's widths, then msg_data and `trailing`. No offset selectors,
@@ -25,7 +31,7 @@
 #   17       v17   31 B    u24 @21                   9..18     3..6      u8@9  -
 #   19       v19   32 B    u24 @21                   9..18     3..6      u8@9  1 B @31
 #   23       v23   35 B    u24 @21                   9..18     3..6      u8@9  4 B @31
-#   26       v26   35 B    u24 @21                   9..18     (none)    u8@9  4 B @31
+#   26       v26   35 B    u24 @21                   9..18     3..6      u8@9  4 B @31
 #   other    unknown_version (raw bytes kept; diaggrok returns None)
 #
 # v7 is NOT declared: diaggrok v28 undeclared it (no corpus capture carries
@@ -35,8 +41,8 @@
 #
 # sfn_subfn, proven against the diag timestamp per version: SFN is 10
 # bits at bit 16 of the 4-byte v9 word and at bit 9 of every 3-byte field;
-# subframe is 4 bits at bit 3, absent on v26 (its 5 timing pairs fit the SFN
-# window but not bits 3..6). sfn_stamped is false when every bit from 0 up to
+# subframe is 4 bits at bit 3 on every version; on v26 918/1132 same-channel
+# timestamp pairs fit within 1 ms. sfn_stamped is false when every bit from 0 up to
 # the top of the SFN is zero (the firmware did not stamp the record). All three
 # are value instances over `sfn_subfn_raw`, the whole field, which diaggrok
 # exposes raw. On the 3-byte versions sfn_subfn_raw composes the u2 low
@@ -317,7 +323,7 @@ types:
         value: '(sfn_subfn_raw >> 3) & 15'
       sfn_stamped:
         value: '(sfn_subfn_raw & 524287) != 0'
-  # v26 (0x1a, SDX72 RG650V, Rel-17): v23's layout; subframe unproven, so absent.
+  # v26 (0x1a, SDX72 RG650V, Rel-17): v23's layout, subframe included.
   v26:
     seq:
       - id: rrc_release      # [4]
@@ -353,6 +359,8 @@ types:
         value: 'sfn_subfn_lo | (sfn_subfn_hi << 16)'
       sfn:
         value: '(sfn_subfn_raw >> 9) & 1023'
+      subframe:
+        value: '(sfn_subfn_raw >> 3) & 15'
       sfn_stamped:
         value: '(sfn_subfn_raw & 524287) != 0'
   # Any other version, v7 included: the bytes are kept, diaggrok returns None.
@@ -360,3 +368,13 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x09: {f3: bound, verdict: ground, fixtures: 4}
+  0x0c: {f3: bound, verdict: ground, fixtures: 4}
+  0x0e: {f3: bound, verdict: ground, fixtures: 1}
+  0x11: {f3: bound, verdict: ground, fixtures: 4}
+  0x13: {f3: bound, verdict: corroborate, fixtures: 2}
+  0x17: {f3: bound, verdict: ground, fixtures: 2}
+  0x1a: {f3: bound, verdict: ground, fixtures: 2}

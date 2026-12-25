@@ -36,6 +36,12 @@ import yaml
 # The copyright line every spec, emitter and generated source file carries.
 COPYRIGHT = "Copyright 2026 Luke Jenkins"
 
+#: Top-level key holding a per-code spec's status per decoded version, one
+#: entry per case of the root `switch-on: version` (docs/ksy-profile.md,
+#: Version status). It is metadata: no emitter reads it. (Not every `-` key
+#: is: rust_emit names variants from `-version-filter`.)
+VERSION_STATUS_KEY = "-version-status"
+
 DOMAIN_LO = -(1 << 31)
 DOMAIN_HI = (1 << 31) - 1
 #: Largest byte count a size: may ask for. A DIAG log record is shorter

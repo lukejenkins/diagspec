@@ -13,7 +13,10 @@
 #
 #     key       sp_id  sp_ver           body type       header   record   observed on
 #     0x1e02    30     2                request_hdr8    8 B      16 B     MDM9625 (T77W595)
+#     0x1e02    30     1                request_hdr8    8 B      16 B     MDM9600 (UML290, C525), C505, EM7355
 #     30        30     any other        request_hdr12   12 B     16 B     sp.v3 / v40 / v56
+#     0x1f01    31     1                response_hdr4_packed  4 B  40 B    MDM9600 (UML290)
+#     0x1f03    31     2                response_hdr4   4 B      52 B     C525, C505, EM7355
 #     0x1f03    31     3                response_hdr4   4 B      52 B     MDM9625 (T77W595)
 #     31        31     any other        response_hdr8   8 B      52 B     sp.v4 / v40 / v56 / v57
 #     _         other                   opaque          -        -        (none in the corpus)
@@ -21,9 +24,10 @@
 # ⛔ THE LAYOUT KEY IS THE **SUBPACKET** VERSION, NOT THE OUTER BYTE. Byte[0] is
 # the outer DIAG log version, corpus-invariant 0x01. The response subpacket is
 # id=31 (the request is id=30), and its own `sp_ver` picks the carrier header
-# (diaggrok's dispatch is binary: sp.v3 -> 4 B, anything else -> 8 B, with
+# (diaggrok's dispatch: sp.v1 / v2 / v3 -> 4 B, anything else -> 8 B, with
 # field_invariants making an unseen version loud). Request and response number
-# their versions independently: request sp.v2 pairs with response sp.v3.
+# their versions independently: request sp.v2 pairs with response sp.v3, and
+# request sp.v1 with response sp.v1 or sp.v2.
 #
 # The walk order is (30, 31) on every corpus record (202+ records; every
 # committed fixture), so the registry addresses the request as subpackets[0] and
@@ -116,15 +120,16 @@ types:
         size: sp_size - 4
         if: sp_size >= 4
         type:
-          switch-on: 'sp_id == 30 and sp_ver == 2 ? 0x1e02 : (sp_id == 31 and sp_ver == 3 ? 0x1f03 : sp_id)'
+          switch-on: 'sp_id == 30 and (sp_ver == 1 or sp_ver == 2) ? 0x1e02 : (sp_id == 31 and (sp_ver == 2 or sp_ver == 3) ? 0x1f03 : (sp_id == 31 and sp_ver == 1 ? 0x1f01 : sp_id))'
           cases:
             0x1e02: request_hdr8(sp_size)
             30: request_hdr12(sp_size)
+            0x1f01: response_hdr4_packed(sp_size)
             0x1f03: response_hdr4(sp_size)
             31: response_hdr8(sp_size)
             _: opaque
   request_hdr8:
-    doc: Request sp.v2 (MDM9625). 8 B header, then 16 B per-neighbour records.
+    doc: Request sp.v1 / v2 (MDM9600 / MDM9625). 8 B header, then 16 B per-neighbour records.
     params:
       - id: sp_size
         type: u2
@@ -138,7 +143,7 @@ types:
       - id: trailing        # past the last whole record; diaggrok request_trailing
         size-eos: true
   request_hdr12:
-    doc: Request sp.v3 / v40 / v56 (and any version but 2). 12 B header, then 16 B records.
+    doc: Request sp.v3 / v40 / v56 (and any version but 1 / 2). 12 B header, then 16 B records.
     params:
       - id: sp_size
         type: u2
@@ -166,15 +171,38 @@ types:
         value: pci_raw & 0x1ff
       pci_flags:
         value: pci_raw >> 9
-  response_hdr4:
-    doc: Response sp.v3 (MDM9625). earfcn u16 @0, num_cells word @2, then 52 B cells.
+  response_hdr4_packed:
+    doc: Response sp.v1 (MDM9600). earfcn u16 @0, num_cells word @2, then 40 B cells.
     params:
       - id: sp_size
         type: u2
     seq:
       - id: earfcn          # [0:2]
         type: u2
-      - id: num_cells_word  # [2:4] bits 0-6 = the cell count
+      - id: num_cells_word  # [2:4] bits 0-4 = the cell count; bits 5-6 live flags
+        type: u2
+      - id: cells
+        type: packed_cell
+        repeat: expr
+        repeat-expr: num_cells
+      - id: trailing        # past the decoded cells; diaggrok response_trailing
+        size-eos: true
+    instances:
+      cells_claimed:
+        value: num_cells_word & 0x1f
+      cells_fit:            # whole 40 B cells in the sp_size - 4 byte body
+        value: 'sp_size >= 8 ? (sp_size - 8) / 40 : 0'
+      num_cells:
+        value: 'cells_claimed < cells_fit ? cells_claimed : cells_fit'
+  response_hdr4:
+    doc: Response sp.v2 / v3. earfcn u16 @0, num_cells word @2, then 52 B cells.
+    params:
+      - id: sp_size
+        type: u2
+    seq:
+      - id: earfcn          # [0:2]
+        type: u2
+      - id: num_cells_word  # [2:4] bits 0-4 = the cell count; bits 5-6 live on sp.v2
         type: u2
       - id: cells
         type: response_cell
@@ -184,13 +212,13 @@ types:
         size-eos: true
     instances:
       cells_claimed:
-        value: num_cells_word & 0x7f
+        value: num_cells_word & 0x1f
       cells_fit:            # whole 52 B cells in the sp_size - 4 byte body
         value: 'sp_size >= 8 ? (sp_size - 8) / 52 : 0'
       num_cells:
         value: 'cells_claimed < cells_fit ? cells_claimed : cells_fit'
   response_hdr8:
-    doc: Response sp.v4 / v40 / v56 / v57 (any version but 3). 8 B carrier header, then 52 B cells.
+    doc: Response sp.v4 / v40 / v56 / v57 (any version but 1 / 2 / 3). 8 B carrier header, then 52 B cells.
     params:
       - id: sp_size
         type: u2
@@ -216,6 +244,38 @@ types:
         value: 'sp_size >= 12 ? (sp_size - 12) / 52 : 0'
       num_cells:
         value: 'cells_claimed < cells_fit ? cells_claimed : cells_fit'
+  # The MDM9600's 40-byte cell: four packed measurement words instead of the
+  # energy accumulators. +8 bits 0..10 equal the larger of +4 bits 0..10 and
+  # +4 bits 11..21 on every idle cell; no scale is claimed.
+  packed_cell:
+    seq:
+      - id: pci_raw        # [0:4] PCI in the low 9 bits; bits 9+ zero on every record
+        type: u4
+      - id: word_4         # [4:8] raw
+        type: u4
+      - id: word_8         # [8:12] raw
+        type: u4
+      - id: word_12        # [12:16] raw
+        type: u4
+      - id: word_16        # [16:20] raw
+        type: u4
+      - id: reserved0      # [20:24] zero on every record
+        type: u4
+      - id: aux0           # [24:26] semantics unresolved
+        type: u2
+      - id: aux1           # [26:28] semantics unresolved
+        type: u2
+      - id: timing0        # [28:32] the request's timing0, echoed
+        type: u4
+      - id: timing1        # [32:36] == timing0 on every record
+        type: u4
+      - id: reserved1      # [36:40] zero on every record
+        type: u4
+    instances:
+      pci:
+        value: pci_raw & 0x1ff
+      pci_flags:
+        value: pci_raw >> 9
   response_cell:
     seq:
       - id: pci_raw         # [0:4] PCI in the low 9 bits; bit 25 live on sp.v57
@@ -261,3 +321,7 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x01: {f3: bound, verdict: ground, fixtures: 8}

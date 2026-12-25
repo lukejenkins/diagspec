@@ -10,23 +10,23 @@ use deku::prelude::*;
 pub struct DiagMultiRadio0x98 {
     #[deku(assert_eq = "[0x98]")]
     pub opcode: [u8; 1],
-    pub radio_id: u8,
+    pub version: u8,
     #[deku(count = "usize::try_from(2_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
     pub pad: Vec<u8>,
     #[deku(endian = "little")]
-    pub tx_mask: u32,
+    pub wrapper_id: u32,
     pub inner: InnerFrame,
 }
 
 impl crate::rt::Dump for DiagMultiRadio0x98 {
     fn dump(&self, o: &mut String) {
         o.push('{');
-        o.push_str("\"radio_id\":");
-        crate::rt::Dump::dump(&self.radio_id, o);
+        o.push_str("\"version\":");
+        crate::rt::Dump::dump(&self.version, o);
         o.push_str(",\"pad\":");
         crate::rt::Dump::dump(&self.pad, o);
-        o.push_str(",\"tx_mask\":");
-        crate::rt::Dump::dump(&self.tx_mask, o);
+        o.push_str(",\"wrapper_id\":");
+        crate::rt::Dump::dump(&self.wrapper_id, o);
         o.push_str(",\"inner\":");
         crate::rt::Dump::dump(&self.inner, o);
         o.push('}');

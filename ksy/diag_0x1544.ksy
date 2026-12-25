@@ -46,8 +46,9 @@
 # Previously the WiGLE `gnss-quality` sibling of the GPS-L1
 # 0x1477 and the GLONASS 0x1480; as of v11 it also carries `position`
 # (QMI_LOC f64 lat/lon, verified against AT+QGPSLOC=2 on the same modem in the
-# same capture). byte[0] `version` is a Layer-1 gate:
-# corpus-invariant 0x02 across 1,770,370 records / 747 captures spanning
+# same capture). byte[0] `version` is a Layer-1 gate: it is 0x02 on every
+# QMI message record (0x01 is the client open / close marker below), over
+# 1,770,370 records / 747 captures spanning
 # MDM9x07, MDM9x30, MDM9650, SDX20, SDX20 V2, SDX55 and SDX62 (a `.scan.json`
 # offset_dist walk). Per the "size invariance is not
 # format invariance" rule that gate is REQUIRED, not decorative - a future
@@ -122,24 +123,29 @@
 # binary_sv (484 B body, 17 slots), nmea (44 B body, $GPVTG TLV) and idle
 # (7 B body - the shortest branch, body_len < 8).
 #
-# VERSION PIN. `switch-on: version` lists 0x02 only: diaggrok's gate, and
-# 6,299,631 of the 6,299,643 sidecar records. The other 12 are 22-byte v0x01
-# records on one SDX72 firmware, bracketing a cold GNSS session; they are
-# reported on the code's tracker and parse here as `unknown_version` with every
-# byte kept, never as the v0x02 layout.
+# VERSION PIN. `switch-on: version` lists the two versions diaggrok
+# decodes. 0x02 is 6,299,631 of the 6,299,643 sidecar records. The other 12 are
+# 22-byte v0x01 records on one SDX72 firmware: QMI client open / close markers,
+# not messages. Their service id, format_type, client id and ref_value are the
+# v0x02 header's, two bytes earlier, and equal those of the v0x02 records on the
+# same handle 12/12. The event and the count equal the firmware's own
+# loc_client.c "locClnt_Init" / "locClnt_Release .. l_MaxNumClients" prints
+# 12/12, and ref_value is printed as "QmiHandle". Any other byte 0 is
+# `unknown_version` with every byte kept.
 meta:
   id: diag_0x1544
   title: DIAG log 0x1544 - QMI QCSI packet
   license: Apache-2.0
   endian: le
 seq:
-  - id: version                 # [0]  u8 Layer-1 gate, corpus-invariant 0x02
+  - id: version                 # [0]  u8 Layer-1 gate: 0x02 message, 0x01 marker
     type: u1
   - id: body
     type:
       switch-on: version
       cases:
         0x02: v02
+        0x01: v01
         _: unknown_version
 types:
   v02:
@@ -198,7 +204,27 @@ types:
       - id: body_short_tail
         size: body_len - 1
         if: body_len == 2
+  v01:
+    doc: 22 B client open / close marker (version byte + 21 B). No message body.
+    seq:
+      - id: client_event_raw        # [1]  u8 0=open, 2=close; 1 not seen
+        type: u1
+      - id: num_constellations      # [2:6] u32 QMI SERVICE ID; 0x10 on all 12
+        type: u4
+      - id: format_type             # [6:10] u32 as v02 [8]; 2 on all 12
+        type: u4
+      - id: constellation_mask      # [10:14] u32 QMI CLIENT ID, as v02 [12]
+        type: u4
+      - id: ref_value               # [14:18] u32 QMI client handle, as v02 [16]
+        type: u4
+      - id: open_client_count       # [18:22] u32 open clients after the event
+        type: u4
   unknown_version:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x01: {f3: untracked, fixtures: 2}
+  0x02: {f3: bound, fixtures: 3}

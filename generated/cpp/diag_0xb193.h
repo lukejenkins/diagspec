@@ -21,6 +21,7 @@ class diag_0xb193_t : public kaitai::kstruct {
 public:
     class v01_t;
     class unknown_version_t;
+    class serving_v2_t;
     class serving_v3_t;
     class serving_v18_t;
     class v22_t;
@@ -116,6 +117,41 @@ public:
         std::string raw() const { return m_raw; }
         diag_0xb193_t* _root() const { return m__root; }
         diag_0xb193_t* _parent() const { return m__parent; }
+    };
+
+    class serving_v2_t : public kaitai::kstruct {
+
+    public:
+
+        serving_v2_t(kaitai::kstream* p__io, diag_0xb193_t::v01_t* p__parent = nullptr, diag_0xb193_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~serving_v2_t();
+
+    private:
+        uint16_t m_earfcn;
+        uint16_t m_pci;
+        std::string m_word_4;
+        uint32_t m_rsrp_word;
+        uint32_t m_rsrq_word;
+        uint32_t m_rssi_word;
+        std::string m_tail;
+        diag_0xb193_t* m__root;
+        diag_0xb193_t::v01_t* m__parent;
+
+    public:
+        uint16_t earfcn() const { return m_earfcn; }
+        uint16_t pci() const { return m_pci; }
+        std::string word_4() const { return m_word_4; }
+        uint32_t rsrp_word() const { return m_rsrp_word; }
+        uint32_t rsrq_word() const { return m_rsrq_word; }
+        uint32_t rssi_word() const { return m_rssi_word; }
+        std::string tail() const { return m_tail; }
+        diag_0xb193_t* _root() const { return m__root; }
+        diag_0xb193_t::v01_t* _parent() const { return m__parent; }
     };
 
     class serving_v3_t : public kaitai::kstruct {

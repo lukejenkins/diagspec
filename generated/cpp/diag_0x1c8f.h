@@ -83,6 +83,7 @@ public:
         uint64_t m_gps_svs_used_mask;
         uint64_t m_glonass_svs_used_mask;
         uint64_t m_galileo_svs_used_mask;
+        uint64_t m_beidou_svs_used_mask;
         std::string m_reserved_bds_qzss_navic;
         uint32_t m_pos_tech_mask;
         std::string m_reserved_0xcd;
@@ -160,6 +161,7 @@ public:
         uint64_t gps_svs_used_mask() const { return m_gps_svs_used_mask; }
         uint64_t glonass_svs_used_mask() const { return m_glonass_svs_used_mask; }
         uint64_t galileo_svs_used_mask() const { return m_galileo_svs_used_mask; }
+        uint64_t beidou_svs_used_mask() const { return m_beidou_svs_used_mask; }
         std::string reserved_bds_qzss_navic() const { return m_reserved_bds_qzss_navic; }
         uint32_t pos_tech_mask() const { return m_pos_tech_mask; }
         std::string reserved_0xcd() const { return m_reserved_0xcd; }
@@ -249,6 +251,7 @@ public:
         uint64_t m_gps_svs_used_mask;
         uint64_t m_glonass_svs_used_mask;
         uint64_t m_galileo_svs_used_mask;
+        uint64_t m_beidou_svs_used_mask;
         std::string m_reserved_bds_qzss_navic;
         uint32_t m_pos_tech_mask;
         std::string m_reserved_0xcd;
@@ -327,6 +330,7 @@ public:
         uint64_t gps_svs_used_mask() const { return m_gps_svs_used_mask; }
         uint64_t glonass_svs_used_mask() const { return m_glonass_svs_used_mask; }
         uint64_t galileo_svs_used_mask() const { return m_galileo_svs_used_mask; }
+        uint64_t beidou_svs_used_mask() const { return m_beidou_svs_used_mask; }
         std::string reserved_bds_qzss_navic() const { return m_reserved_bds_qzss_navic; }
         uint32_t pos_tech_mask() const { return m_pos_tech_mask; }
         std::string reserved_0xcd() const { return m_reserved_0xcd; }

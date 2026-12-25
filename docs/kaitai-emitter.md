@@ -66,7 +66,7 @@ Python harness and the tests:
 | `repeat` | `list` | `std::vector<E>*` |
 | `if:` | attribute absent when the guard is false | `n_x` plus `_is_null_x()` |
 | sized substream | `_raw_x` | `_raw_x()`, `_io__raw_x()` (and `_is_null__raw_x()` under `if:`) |
-| value instance | memoized `@property` (`None` when its `if:` is false) | memoized `T x()` (plus `_is_null_x()`); the type is a field's own type, or `int32_t` for arithmetic (`int64_t` when an operand is 64-bit), or `bool`, or the enum |
+| value instance | memoized `@property` (`None` when its `if:` is false) | memoized `T x()` (plus `_is_null_x()`); the type is a field's own type, or `int32_t` for arithmetic (`int64_t` when an operand is a real 64-bit integer; a `bN` operand is stored as `uint64_t` but does not widen it, as in ksc), or `bool`, or the enum. A literal, or a ternary with a literal branch, is `int32_t` here where ksc picks a narrower type |
 | `enums:` | `IntEnum`, fields resolved with `KaitaiStream.resolve_enum` | `enum e_t { E_MEMBER = n }` plus `_is_defined_e_t()` |
 | `contents:` | `ValidationNotEqualError` | `kaitai::validation_not_equal_error<std::string>`, same `/seq/N` path |
 | `_parent()` type | | the one type that constructs it, else `kaitai::kstruct*` |

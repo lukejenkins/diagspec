@@ -26,6 +26,10 @@ void diag_0xb17f_t::_read() {
         m_body = std::unique_ptr<diag_0xb17f_t::v03_t>(new diag_0xb17f_t::v03_t(m__io, this, m__root));
         break;
     }
+    case 1: {
+        m_body = std::unique_ptr<diag_0xb17f_t::v01_t>(new diag_0xb17f_t::v01_t(m__io, this, m__root));
+        break;
+    }
     default: {
         m_body = std::unique_ptr<diag_0xb17f_t::unknown_version_t>(new diag_0xb17f_t::unknown_version_t(m__io, this, m__root));
         break;
@@ -204,6 +208,44 @@ int32_t diag_0xb17f_t::v03_t::srxlev_raw() {
     f_srxlev_raw = true;
     m_srxlev_raw = ((srxlev_word() >> 19) & 127);
     return m_srxlev_raw;
+}
+
+diag_0xb17f_t::v01_t::v01_t(kaitai::kstream* p__io, diag_0xb17f_t* p__parent, diag_0xb17f_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    f_pci = false;
+    f_serving_priority = false;
+    _read();
+}
+
+void diag_0xb17f_t::v01_t::_read() {
+    m_aux_b1_raw = m__io->read_u1();
+    m_reserved_2 = m__io->read_u2le();
+    m_earfcn = m__io->read_u2le();
+    m_pci_word = m__io->read_u2le();
+    m_rsrp_word = m__io->read_u4le();
+    m_rssi_word = m__io->read_u4le();
+    m_aux_word_raw = m__io->read_u4le();
+    m_trailing = m__io->read_bytes_full();
+}
+
+diag_0xb17f_t::v01_t::~v01_t() {
+}
+
+int32_t diag_0xb17f_t::v01_t::pci() {
+    if (f_pci)
+        return m_pci;
+    f_pci = true;
+    m_pci = (pci_word() & 511);
+    return m_pci;
+}
+
+int32_t diag_0xb17f_t::v01_t::serving_priority() {
+    if (f_serving_priority)
+        return m_serving_priority;
+    f_serving_priority = true;
+    m_serving_priority = (pci_word() >> 9);
+    return m_serving_priority;
 }
 
 diag_0xb17f_t::unknown_version_t::unknown_version_t(kaitai::kstream* p__io, diag_0xb17f_t* p__parent, diag_0xb17f_t* p__root) : kaitai::kstruct(p__io) {

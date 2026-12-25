@@ -14,6 +14,10 @@ diag_0x1476_t::diag_0x1476_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent,
 void diag_0x1476_t::_read() {
     m_version = m__io->read_u1();
     switch (version()) {
+    case 0: {
+        m_body = std::unique_ptr<diag_0x1476_t::v00_t>(new diag_0x1476_t::v00_t(m__io, this, m__root));
+        break;
+    }
     case 2: {
         m_body = std::unique_ptr<diag_0x1476_t::v02_t>(new diag_0x1476_t::v02_t(m__io, this, m__root));
         break;
@@ -121,6 +125,35 @@ void diag_0x1476_t::pos_tail_t::_read() {
 }
 
 diag_0x1476_t::pos_tail_t::~pos_tail_t() {
+}
+
+diag_0x1476_t::v00_t::v00_t(kaitai::kstream* p__io, diag_0x1476_t* p__parent, diag_0x1476_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0x1476_t::v00_t::_read() {
+    m_f_count = m__io->read_u4le();
+    m_pos_source = m__io->read_u1();
+    m_reserved1 = m__io->read_u4le();
+    m_pos_vel_flag = m__io->read_u2le();
+    m_pos_vel_flag2 = m__io->read_u4le();
+    m_failure_code = m__io->read_u1();
+    m_fix_events = m__io->read_u2le();
+    m_gps_week = m__io->read_u2le();
+    m_gps_tow_ms = m__io->read_u4le();
+    m_glo_four_year = m__io->read_u1();
+    m_glo_days = m__io->read_u2le();
+    m_glo_tow_ms = m__io->read_u4le();
+    m_pos_count = m__io->read_u4le();
+    m_lat_rad = m__io->read_f8le();
+    m_lon_rad = m__io->read_f8le();
+    m_alt_m = m__io->read_f4le();
+    m_trailer = m__io->read_bytes_full();
+}
+
+diag_0x1476_t::v00_t::~v00_t() {
 }
 
 diag_0x1476_t::v02_t::v02_t(kaitai::kstream* p__io, diag_0x1476_t* p__parent, diag_0x1476_t* p__root) : kaitai::kstruct(p__io) {

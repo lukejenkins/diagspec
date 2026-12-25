@@ -82,12 +82,36 @@ Two lists in `check_ksy_profile.py` hold what is not `pinned`, and
   (0x1477, 0x1480, 0x1544, 0x158C, 0x1D20, 0xB062, 0xB141, 0xB192, 0xB193). It
   may only shrink. Pin a spec, then delete its line in the same commit;
   a new spec can never join.
-- `NO_VERSION_FIELD`: the three specs whose byte 0 is not a version (0x14D8,
-  0x506C, 0x512F), each with what byte 0 is.
+- `NO_VERSION_FIELD`: the four specs whose byte 0 is not a version (0x14D8,
+  0x506C, 0x512F, 0xB110), each with what byte 0 is.
 
 Only the root `version` is judged. A nested discriminator, such as a subpacket
 version, is not: 0xB062, 0xB192 and 0xB193 already switch on theirs, with their
 own keep-the-bytes default.
+
+### Version status
+
+One file holds versions that are grounded to different degrees, so every pinned
+spec ends with a `-version-status` block: one entry per case of the root
+version switch, keyed like the cases. Kaitai tools skip `-` keys, so the block
+changes no generated parser. A spec with no version switch has no block.
+
+```yaml
+-version-status:
+  0x04: {f3: bound, verdict: ground, fixtures: 4}
+  0x09: {f3: untracked, fixtures: 4}
+```
+
+| key | meaning |
+|---|---|
+| `f3` | whether the layout of this version was checked against the modem firmware's own debug log text (F3 messages) printed alongside the same records. `bound`: a check for this exact version is on record (with `f3_scope: code`, a check of the log code as a whole). `legacy-credit`: credited from a check made before checks were recorded per version. `backfill`: a sibling version was checked, this one not yet. `f3-noted`: the log text was looked at, with no recorded result for this version. `never-f3`: not looked at. `untracked`: no record for this version at all |
+| `f3_scope` | `code` when the `f3` value was recorded for the log code as a whole, not for this version |
+| `verdict` | the recorded result, when there is one. `ground`: the log text labels the fields. `corroborate` / `confirm`: it agrees with the layout. `co-emit`: it is printed with the record and names the part of the firmware that writes it, but does not label the fields. `inconclusive`: the log text is printed at the same time, but no message carries a value that matches a field. `refute`: it contradicted an earlier layout, which was corrected. `demote`: it contradicted how the record was described, and that description was dropped. `silent` / `absent`: the firmware printed nothing that bears on the record. `n/a`: a check does not apply, because the firmware prints nothing for this version or the record carries nothing to check. A `bound` entry with no `verdict` has a check on record whose result is written out in prose rather than as one of these words |
+| `fixtures` | how many distinct real records of this version the equivalence tests decode with every leg. `0` would mean no test checks the version at all |
+
+The block is generated from the test fixtures and the review records where the
+specs are developed, and refreshed with every release; do not edit it by hand.
+`diagspec-filter` keeps the entries of the versions it keeps.
 
 ## Constructs
 
@@ -113,7 +137,7 @@ own keep-the-bytes default.
 | value instance (`value:` only) | an `impl` method; inlined where a seq attribute uses it | the expression subset below |
 | `type: str` + `size` / `size-eos` | `Vec<u8>` + a decoded accessor | `encoding: ASCII` or `UTF-8` only (`string`) |
 | `type: strz` | `Vec<u8>`, read up to and consuming the `0x00`, terminator excluded | Kaitai's defaults only: no `terminator` / `consume` / `include` / `eos-error` / `size` (`string`) |
-| `doc`, `doc-ref`, `title`, `license`, `xref`, `-`-prefixed keys | doc comments / ignored | |
+| `doc`, `doc-ref`, `title`, `license`, `xref`, `-`-prefixed keys | doc comments / ignored (one exception: the Rust emitter names enum variants from the `-version-filter` key that `diagspec-filter` writes, so a filtered parser keeps the full parser's names) | |
 
 ### Refused
 

@@ -14,6 +14,7 @@
 #   0x04  0x01   8 B    32 B    Foxconn T77W595 (MDM9625)        40/72
 #   0x04  0x00   8 B    28 B    Sierra MC7700 (MDM9200)          36/64/92/120/148
 #   0x04  0x00   8 B    32 B    BandLuxe C505 (MDM9200)          40/72/104
+#   0x02  0x00   8 B    20 B    Pantech UML290 (MDM9600)         28..148 (8 + 20 x slots)
 #
 # v0x05 HEADER. version u1, subtag u1 (0x01 on 736,295 of 736,296 corpus
 # records), 2 zero bytes, earfcn u4 (the MEASURED carrier), then the count word
@@ -28,6 +29,20 @@
 # zero byte (2,120 / 2,120 records). No v0x04 record counts 4+ blocks, so a u2
 # read of the count can't be told from the u1 diaggrok uses; the u1 + zero
 # byte here is what the bytes show.
+#
+# v0x02 HEADER (diaggrok v12). version, subtag (zero), 2 zero bytes, earfcn
+# u2, then the count word u2 = (N << 6) | low6 (low6 = 6 on every corpus
+# record). N counts the POPULATED slots, which are the first N; the slots past
+# N are padding (w0..w3 zero, w4 uninitialised memory). The size gives the
+# slot count, so `slots` is `repeat: eos` and the N gate is diaggrok's.
+#
+# BLOCK20 (v0x02). Five LE words; F3 / 0xB181 / 0xB196-grounded in diaggrok v12:
+#   w0  pci [0:9], flags [15:17] (0b11), == rsrp_raw low 7 [17:24]
+#   w1  rsrp [0:9] (/2 - 141 dBm), rsrq [9:16] (/4 - 30 dB), == rsrq [16:23],
+#       rsrp_coarse [23:28] (== (rsrp - 29) // 2), w1_hi [28:32] (1)
+#   w2  raw (zero except 3 corpus blocks)
+#   w3/w4  0x7FF [0:11], ttl_ref_time_ant0/1 [11:30], flags [30:32]
+#          (v0x05 w5/w6's signature; names are a structural transfer)
 #
 # ⛔ LENGTH-ONLY DIVERGENCE (v0x04 subtag 0x00). The MC7700 (28 B blocks) and
 # the C505 (32 B blocks) share the header byte for byte; only the record length
@@ -54,7 +69,7 @@
 # names it; parser v11 decodes it.
 #
 # DIFF SEAM (the equivalence registry, one Variant per version). In the diff:
-# version, body.subtag, body.earfcn, body.cell_count_field. The block array is
+# version, body.subtag, body.earfcn, body.cell_count_field (every version). The block array is
 # pure layout, out of the diff: diaggrok exposes it as raw `cells` (bytes) plus
 # a `neighbors` decode whose padding slots carry only {populated: False}, so no
 # per-block path resolves on both sides. The per-version test cross-checks
@@ -71,7 +86,7 @@ meta:
   license: Apache-2.0
   endian: le
 seq:
-  - id: version             # [0] 0x05 modern, 0x04 MDM9200 / MDM9625
+  - id: version             # [0] 0x05 modern, 0x04 MDM9200 / MDM9625, 0x02 MDM9600
     type: u1
   - id: body
     type:
@@ -79,6 +94,7 @@ seq:
       cases:
         0x05: v05
         0x04: v04
+        0x02: v02
         _: unknown_version
 types:
   v05:
@@ -122,6 +138,55 @@ types:
             0x01: blocks32
             0x00: mc7700_shaped
             _: opaque_tail
+  v02:
+    doc: v0x02 (MDM9600) - 8 B header + slots x 20 B; the first count_n are populated.
+    seq:
+      - id: subtag          # [1] zero corpus-wide (diaggrok subtag)
+        type: u1
+      - id: reserved_2      # [2:4] zero corpus-wide
+        type: u2
+      - id: earfcn          # [4:6] u16 measured-carrier EARFCN
+        type: u2
+      - id: cell_count_field  # [6:8] (N << 6) | low6 (diaggrok cell_count_field)
+        type: u2
+      - id: slots
+        type: block20
+        repeat: eos
+    instances:
+      count_n:
+        value: 'cell_count_field >> 6'
+      count_low6:
+        value: 'cell_count_field & 0x3f'
+  block20:
+    doc: One 20 B v0x02 neighbour slot, five LE words (padding past count_n).
+    seq:
+      - id: w0              # pci [0:9], flags [15:17], == rsrp low 7 [17:24]
+        type: u4
+      - id: w1              # rsrp [0:9], rsrq [9:16], == rsrq [16:23], rsrp_coarse [23:28], w1_hi [28:32]
+        type: u4
+      - id: w2              # raw (diaggrok w2_raw)
+        type: u4
+      - id: w3              # 0x7FF [0:11], ttl_ref_time_ant0 [11:30], flags [30:32]
+        type: u4
+      - id: w4              # 0x7FF [0:11], ttl_ref_time_ant1 [11:30], flags [30:32]; uninitialised on padding
+        type: u4
+    instances:
+      pci:
+        value: 'w0 & 0x1ff'
+      w0_flags_raw:
+        value: '(w0 >> 15) & 0x3'
+      rsrp_raw:
+        value: 'w1 & 0x1ff'
+      rsrq_raw:
+        value: '(w1 >> 9) & 0x7f'
+      rsrp_coarse_raw:
+        value: '(w1 >> 23) & 0x1f'
+      w1_hi_raw:
+        value: '(w1 >> 28) & 0xf'
+      ttl_ref_time_ant0:
+        value: '(w3 >> 11) & 0x7ffff'
+      ttl_ref_time_ant1:
+        value: '(w4 >> 11) & 0x7ffff'
   blocks32:
     doc: v0x04 subtag 0x01 (T77W595) - v0x05-shaped 32 B blocks.
     seq:
@@ -182,3 +247,9 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x02: {f3: bound, verdict: ground, fixtures: 4}
+  0x04: {f3: bound, verdict: ground, fixtures: 9}
+  0x05: {f3: bound, verdict: ground, fixtures: 5}

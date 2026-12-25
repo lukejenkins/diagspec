@@ -39,6 +39,14 @@
 # named from the firmware fill routine (see 0x506A, whose first 23 slot bytes
 # are this slot). 0x60 events: absent on all
 # 10 bearing captures.
+#
+# Reviewed against diaggrok v4. v4 renamed fields only: channel is
+# header_byte0, the five receiver words at +12..+21 are named by offset, and
+# gain_range_index replaces a name no evidence gave. This spec already carried
+# the neutral names, so no layout or field moved and regen writes no
+# generated/ change. Corpus unchanged (763 records, all 93 B, byte 0 = 0x03).
+# F3 re-read: 4,138 GSM L1 lines on one bearing capture, the labelled ones
+# present, none naming +12..+21 or byte 0.
 meta:
   id: diag_0x506c
   title: DIAG log 0x506C - GSM L1 burst metrics

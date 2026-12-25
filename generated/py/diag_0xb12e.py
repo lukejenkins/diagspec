@@ -24,6 +24,8 @@ class Diag0xb12e(KaitaiStruct):
         _on = self.version
         if _on == 2:
             self.body = Diag0xb12e.V02V65(self._io, self, self._root)
+        elif _on == 3:
+            self.body = Diag0xb12e.V03(self._io, self, self._root)
         elif _on == 101:
             self.body = Diag0xb12e.V02V65(self._io, self, self._root)
         elif _on == 121:
@@ -50,6 +52,28 @@ class Diag0xb12e(KaitaiStruct):
             self.hypotheses = []
             for i in range(12):
                 self.hypotheses.append(Diag0xb12e.Hypothesis(self._io, self, self._root))
+            self.trailer_unk = self._io.read_u1()
+            self.tail_raw = self._io.read_bytes(127)
+            self.trailing = self._io.read_bytes_full()
+
+
+    class V03(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb12e.V03, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.pci_word = self._io.read_u2le()
+            self.hdr_gap_a_raw = self._io.read_bytes(1)
+            self.freq_offset = self._io.read_s2le()
+            self.hdr_unk_a = self._io.read_u1()
+            self.hdr_gap_b_raw = self._io.read_bytes(1)
+            self.hypotheses = []
+            for i in range(12):
+                self.hypotheses.append(Diag0xb12e.HypothesisV03(self._io, self, self._root))
             self.trailer_unk = self._io.read_u1()
             self.tail_raw = self._io.read_bytes(127)
             self.trailing = self._io.read_bytes_full()
@@ -90,6 +114,25 @@ class Diag0xb12e(KaitaiStruct):
             self.idx_raw = self._io.read_u1()
             self.metric = self._io.read_u2le()
             self.pad = self._io.read_u1()
+
+
+    class HypothesisV03(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb12e.HypothesisV03, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.idx_raw = self._io.read_u1()
+            self.metric = self._io.read_u2le()
+            self.pad = self._io.read_u1()
+            self.metric_b = self._io.read_u2le()
+            self.aux_a = self._io.read_u1()
+            self.pad_b = self._io.read_u1()
+            self.aux_b = self._io.read_u1()
+            self.pad_c = self._io.read_bytes(3)
 
 
     class UnknownVersion(KaitaiStruct):

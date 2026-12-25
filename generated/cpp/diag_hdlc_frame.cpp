@@ -168,9 +168,9 @@ diag_hdlc_frame_t::multi_radio_body_t::multi_radio_body_t(kaitai::kstream* p__io
 }
 
 void diag_hdlc_frame_t::multi_radio_body_t::_read() {
-    m_radio_id = m__io->read_u1();
+    m_version = m__io->read_u1();
     m_pad = m__io->read_bytes(2);
-    m_tx_mask = m__io->read_u4le();
+    m_wrapper_id = m__io->read_u4le();
     m__raw_inner = m__io->read_bytes_full();
     m__io__raw_inner = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_inner));
     m_inner = std::unique_ptr<diag_hdlc_frame_t::inner_frame_t>(new diag_hdlc_frame_t::inner_frame_t(m__io__raw_inner.get(), this, m__root));
@@ -356,7 +356,8 @@ diag_hdlc_frame_t::qsr_terse_body_t::qsr_terse_body_t(kaitai::kstream* p__io, di
 
 void diag_hdlc_frame_t::qsr_terse_body_t::_read() {
     m_reserved_01 = m__io->read_u1();
-    m_num_args = m__io->read_u2le();
+    m_num_args = m__io->read_u1();
+    m_drop_count = m__io->read_u1();
     m_format_marker = m__io->read_u1();
     m_timestamp = m__io->read_u4le();
     m_descriptor_tail = m__io->read_bytes(3);

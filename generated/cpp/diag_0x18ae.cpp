@@ -26,6 +26,10 @@ void diag_0x18ae_t::_read() {
         m_body = std::unique_ptr<diag_0x18ae_t::v06_t>(new diag_0x18ae_t::v06_t(m__io, this, m__root));
         break;
     }
+    case 7: {
+        m_body = std::unique_ptr<diag_0x18ae_t::v07_t>(new diag_0x18ae_t::v07_t(m__io, this, m__root));
+        break;
+    }
     case 8: {
         m_body = std::unique_ptr<diag_0x18ae_t::v08_t>(new diag_0x18ae_t::v08_t(m__io, this, m__root));
         break;
@@ -59,6 +63,10 @@ void diag_0x18ae_t::v04_v05_t::_read() {
     }
     case 1: {
         m_ev = std::unique_ptr<diag_0x18ae_t::slot_array_t>(new diag_0x18ae_t::slot_array_t(m__io, this, m__root));
+        break;
+    }
+    case 8: {
+        m_ev = std::unique_ptr<diag_0x18ae_t::gettic_t>(new diag_0x18ae_t::gettic_t(m__io, this, m__root));
         break;
     }
     default: {
@@ -96,6 +104,29 @@ void diag_0x18ae_t::v06_t::_read() {
 }
 
 diag_0x18ae_t::v06_t::~v06_t() {
+}
+
+diag_0x18ae_t::v07_t::v07_t(kaitai::kstream* p__io, diag_0x18ae_t* p__parent, diag_0x18ae_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0x18ae_t::v07_t::_read() {
+    m_event = m__io->read_u1();
+    switch (event()) {
+    case 8: {
+        m_ev = std::unique_ptr<diag_0x18ae_t::gettic_t>(new diag_0x18ae_t::gettic_t(m__io, this, m__root));
+        break;
+    }
+    default: {
+        m_ev = std::unique_ptr<diag_0x18ae_t::opaque_event_t>(new diag_0x18ae_t::opaque_event_t(m__io, this, m__root));
+        break;
+    }
+    }
+}
+
+diag_0x18ae_t::v07_t::~v07_t() {
 }
 
 diag_0x18ae_t::v08_t::v08_t(kaitai::kstream* p__io, diag_0x18ae_t* p__parent, diag_0x18ae_t* p__root) : kaitai::kstruct(p__io) {
@@ -173,6 +204,23 @@ void diag_0x18ae_t::timer_compact_t::_read() {
 }
 
 diag_0x18ae_t::timer_compact_t::~timer_compact_t() {
+}
+
+diag_0x18ae_t::gettic_t::gettic_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent, diag_0x18ae_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0x18ae_t::gettic_t::_read() {
+    m_b2 = m__io->read_u1();
+    m_gettic_tic = m__io->read_u4le();
+    m_gettic_ms = m__io->read_u4le();
+    m_gettic_u32_11 = m__io->read_u4le();
+    m_tail = m__io->read_bytes_full();
+}
+
+diag_0x18ae_t::gettic_t::~gettic_t() {
 }
 
 diag_0x18ae_t::slot_array_t::slot_array_t(kaitai::kstream* p__io, diag_0x18ae_t::v04_v05_t* p__parent, diag_0x18ae_t* p__root) : kaitai::kstruct(p__io) {

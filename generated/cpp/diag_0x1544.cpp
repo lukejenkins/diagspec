@@ -18,6 +18,10 @@ void diag_0x1544_t::_read() {
         m_body = std::unique_ptr<diag_0x1544_t::v02_t>(new diag_0x1544_t::v02_t(m__io, this, m__root));
         break;
     }
+    case 1: {
+        m_body = std::unique_ptr<diag_0x1544_t::v01_t>(new diag_0x1544_t::v01_t(m__io, this, m__root));
+        break;
+    }
     default: {
         m_body = std::unique_ptr<diag_0x1544_t::unknown_version_t>(new diag_0x1544_t::unknown_version_t(m__io, this, m__root));
         break;
@@ -72,6 +76,24 @@ void diag_0x1544_t::v02_t::_read() {
 }
 
 diag_0x1544_t::v02_t::~v02_t() {
+}
+
+diag_0x1544_t::v01_t::v01_t(kaitai::kstream* p__io, diag_0x1544_t* p__parent, diag_0x1544_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0x1544_t::v01_t::_read() {
+    m_client_event_raw = m__io->read_u1();
+    m_num_constellations = m__io->read_u4le();
+    m_format_type = m__io->read_u4le();
+    m_constellation_mask = m__io->read_u4le();
+    m_ref_value = m__io->read_u4le();
+    m_open_client_count = m__io->read_u4le();
+}
+
+diag_0x1544_t::v01_t::~v01_t() {
 }
 
 diag_0x1544_t::unknown_version_t::unknown_version_t(kaitai::kstream* p__io, diag_0x1544_t* p__parent, diag_0x1544_t* p__root) : kaitai::kstruct(p__io) {

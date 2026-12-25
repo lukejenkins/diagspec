@@ -44,34 +44,34 @@ public:
     private:
         uint8_t m_sub_version;
         std::string m_reserved0;
-        uint8_t m_seq_num;
-        std::string m_reserved1;
-        int32_t m_metric_a;
-        int32_t m_metric_b;
-        uint32_t m_metric_c;
-        uint32_t m_metric_d;
-        std::string m_reserved2;
-        uint8_t m_flags;
-        std::string m_reserved3a;
-        uint8_t m_aux_b45_raw;
-        std::string m_reserved3b;
+        uint32_t m_adc_channel;
+        int32_t m_physical;
+        int32_t m_percent;
+        uint32_t m_microvolts;
+        uint32_t m_adc_code;
+        uint32_t m_ref_gnd_code;
+        uint32_t m_ref_vdd_code;
+        uint32_t m_ref_625mv_code;
+        uint32_t m_ref_1250mv_code;
+        uint32_t m_flags;
+        uint32_t m_cal_present;
         diag_0x158c_t* m__root;
         diag_0x158c_t* m__parent;
 
     public:
         uint8_t sub_version() const { return m_sub_version; }
         std::string reserved0() const { return m_reserved0; }
-        uint8_t seq_num() const { return m_seq_num; }
-        std::string reserved1() const { return m_reserved1; }
-        int32_t metric_a() const { return m_metric_a; }
-        int32_t metric_b() const { return m_metric_b; }
-        uint32_t metric_c() const { return m_metric_c; }
-        uint32_t metric_d() const { return m_metric_d; }
-        std::string reserved2() const { return m_reserved2; }
-        uint8_t flags() const { return m_flags; }
-        std::string reserved3a() const { return m_reserved3a; }
-        uint8_t aux_b45_raw() const { return m_aux_b45_raw; }
-        std::string reserved3b() const { return m_reserved3b; }
+        uint32_t adc_channel() const { return m_adc_channel; }
+        int32_t physical() const { return m_physical; }
+        int32_t percent() const { return m_percent; }
+        uint32_t microvolts() const { return m_microvolts; }
+        uint32_t adc_code() const { return m_adc_code; }
+        uint32_t ref_gnd_code() const { return m_ref_gnd_code; }
+        uint32_t ref_vdd_code() const { return m_ref_vdd_code; }
+        uint32_t ref_625mv_code() const { return m_ref_625mv_code; }
+        uint32_t ref_1250mv_code() const { return m_ref_1250mv_code; }
+        uint32_t flags() const { return m_flags; }
+        uint32_t cal_present() const { return m_cal_present; }
         diag_0x158c_t* _root() const { return m__root; }
         diag_0x158c_t* _parent() const { return m__parent; }
     };

@@ -38,17 +38,17 @@ class Diag0x158c(KaitaiStruct):
         def _read(self):
             self.sub_version = self._io.read_u1()
             self.reserved0 = self._io.read_bytes(3)
-            self.seq_num = self._io.read_u1()
-            self.reserved1 = self._io.read_bytes(3)
-            self.metric_a = self._io.read_s4le()
-            self.metric_b = self._io.read_s4le()
-            self.metric_c = self._io.read_u4le()
-            self.metric_d = self._io.read_u4le()
-            self.reserved2 = self._io.read_bytes(16)
-            self.flags = self._io.read_u1()
-            self.reserved3a = self._io.read_bytes(3)
-            self.aux_b45_raw = self._io.read_u1()
-            self.reserved3b = self._io.read_bytes(3)
+            self.adc_channel = self._io.read_u4le()
+            self.physical = self._io.read_s4le()
+            self.percent = self._io.read_s4le()
+            self.microvolts = self._io.read_u4le()
+            self.adc_code = self._io.read_u4le()
+            self.ref_gnd_code = self._io.read_u4le()
+            self.ref_vdd_code = self._io.read_u4le()
+            self.ref_625mv_code = self._io.read_u4le()
+            self.ref_1250mv_code = self._io.read_u4le()
+            self.flags = self._io.read_u4le()
+            self.cal_present = self._io.read_u4le()
 
 
     class UnknownVersion(KaitaiStruct):

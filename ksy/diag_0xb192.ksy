@@ -141,15 +141,37 @@ types:
         size: sp_size - 4
         if: sp_size >= 4
         type:
-          switch-on: 'sp_id == 26 and sp_ver == 1 ? 0x1a01 : (sp_id == 27 and sp_ver == 2 ? 0x1b02 : sp_id)'
+          switch-on: 'sp_id == 26 and sp_ver == 1 ? 0x1a01 : (sp_id == 27 and sp_ver == 2 ? 0x1b02 : (sp_id == 27 and sp_ver == 1 ? 0x1b01 : sp_id))'
           cases:
             0x1a01: request_v1(sp_size)          # MDM9200 4-byte header
             26: request_modern(sp_size)          # ver 2 / any other but 1
+            0x1b01: response_v1(sp_size)         # MDM9600 4-byte header, 40 B cells
             0x1b02: response_v2(sp_size)         # MDM9200 4-byte header
-            27: response_modern(sp_size)         # ver 4 / 56 / any other but 2
+            27: response_modern(sp_size)         # ver 4 / 56 / any other but 1 / 2
             _: opaque
 
   # --- response subpacket (id=27) ---------------------------------------------
+  response_v1:
+    doc: MDM9600 (Pantech UML290) response (sp_ver 1), 4-byte carrier header, 40 B cells.
+    params:
+      - id: sp_size
+        type: u2
+    seq:
+      - id: earfcn         # [0:2] u16 on the wire
+        type: u2
+      - id: num_cells      # [2:4] the claimed count
+        type: u2
+      - id: cells          # [4:4+40*n_cells]
+        type: packed_cell
+        repeat: expr
+        repeat-expr: n_cells
+      - id: trailing       # past the decoded cells; empty on every record
+        size-eos: true
+    instances:
+      cells_fit:           # whole 40 B cells in the sp_size - 4 byte body
+        value: 'sp_size >= 8 ? (sp_size - 8) / 40 : 0'
+      n_cells:
+        value: 'num_cells < cells_fit ? num_cells : cells_fit'
   response_v2:
     doc: MC7700 / MDM9200 response (sp_ver 2), 4-byte carrier header.
     params:
@@ -172,7 +194,7 @@ types:
       n_cells:             # diaggrok: stop at the first cell that does not fit
         value: 'num_cells < cells_fit ? num_cells : cells_fit'
   response_modern:
-    doc: Response sp_ver 4 / 56 / any other but 2, 8-byte carrier header.
+    doc: Response sp_ver 4 / 56 / any other but 1 / 2, 8-byte carrier header.
     params:
       - id: sp_size
         type: u2
@@ -196,7 +218,37 @@ types:
         value: 'sp_size >= 12 ? (sp_size - 12) / 52 : 0'
       n_cells:
         value: 'num_cells < cells_fit ? num_cells : cells_fit'
-  # 52-byte per-cell record, version-INDEPENDENT. Every word is a raw integer:
+  # The MDM9600's 40-byte cell: four packed measurement words instead of the
+  # energy accumulators. +8 bits 0..10 equal the larger of +4 bits 0..10 and
+  # +4 bits 11..21 on every idle cell; no scale is claimed.
+  packed_cell:
+    seq:
+      - id: pci_raw        # [0:4] PCI in the low 9 bits; bits 9+ zero on every record
+        type: u4
+      - id: word_4         # [4:8] raw
+        type: u4
+      - id: word_8         # [8:12] raw
+        type: u4
+      - id: word_12        # [12:16] raw
+        type: u4
+      - id: word_16        # [16:20] raw
+        type: u4
+      - id: reserved0      # [20:24] zero on every record
+        type: u4
+      - id: aux0           # [24:26] semantics unresolved
+        type: u2
+      - id: aux1           # [26:28] semantics unresolved
+        type: u2
+      - id: timing0        # [28:32] the request's timing0, echoed
+        type: u4
+      - id: timing1        # [32:36] == timing0 on every record
+        type: u4
+      - id: reserved1      # [36:40] zero on every record
+        type: u4
+    instances:
+      pci:
+        value: pci_raw & 0x1ff
+  # 52-byte per-cell record, the same on every version but 1. Every word is a raw integer:
   # the energy accumulators carry no capture-stable energy->dBm law.
   response_cell:
     seq:
@@ -303,3 +355,7 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x01: {f3: bound, verdict: ground, fixtures: 10}

@@ -57,6 +57,7 @@ checksum = "3f68a0d2437e0caae2a1fa10ddeae9a62644520036a64ec70cffb586c6ff1d2a"
 dependencies = [
  "bitvec",
  "deku_derive",
+ "log",
  "no_std_io2",
  "rustversion",
 ]
@@ -79,6 +80,7 @@ name = "diagspec-deku"
 version = "0.1.0"
 dependencies = [
  "deku",
+ "log",
 ]
 
 [[package]]
@@ -120,6 +122,12 @@ dependencies = [
  "equivalent",
  "hashbrown",
 ]
+
+[[package]]
+name = "log"
+version = "0.4.35"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "memchr"

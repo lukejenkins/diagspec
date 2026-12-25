@@ -24,6 +24,8 @@ class Diag0x1544(KaitaiStruct):
         _on = self.version
         if _on == 2:
             self.body = Diag0x1544.V02(self._io, self, self._root)
+        elif _on == 1:
+            self.body = Diag0x1544.V01(self._io, self, self._root)
         else:
             self.body = Diag0x1544.UnknownVersion(self._io, self, self._root)
 
@@ -58,6 +60,23 @@ class Diag0x1544(KaitaiStruct):
                 self.body_rest = self._io.read_bytes((self.body_len - 3))
             if (self.body_len == 2):
                 self.body_short_tail = self._io.read_bytes((self.body_len - 1))
+
+
+    class V01(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0x1544.V01, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.client_event_raw = self._io.read_u1()
+            self.num_constellations = self._io.read_u4le()
+            self.format_type = self._io.read_u4le()
+            self.constellation_mask = self._io.read_u4le()
+            self.ref_value = self._io.read_u4le()
+            self.open_client_count = self._io.read_u4le()
 
 
     class UnknownVersion(KaitaiStruct):

@@ -503,25 +503,55 @@ class Scope:
         if tag == "index":
             return "uint8_t"
         if tag == "neg":
-            return self._arith(self.expr_cpp_type(node[1]))
+            self.expr_cpp_type(node[1])      # typed first: resolves names, catches self-reference
+            return self._arith(self._is_wide(node[1]))
         if tag == "bin":
-            return self._arith(self.expr_cpp_type(node[2]), self.expr_cpp_type(node[3]))
+            self.expr_cpp_type(node[2])
+            self.expr_cpp_type(node[3])
+            return self._arith(self._is_wide(node[2]), self._is_wide(node[3]))
         if tag == "tern":
             a, b = self.expr_cpp_type(node[2]), self.expr_cpp_type(node[3])
             if a == b:
                 return a
             if a in _INT_RANK and b in _INT_RANK and "bool" not in (a, b):
-                return self._arith(a, b)
+                return self._arith(self._is_wide(node[2]), self._is_wide(node[3]))
             raise EmitError(f"{self.t.name}: ternary branches of types {a} / {b}")
         raise EmitError(f"unknown node {tag}")
 
+    def _is_wide(self, node) -> bool:
+        """Whether an operand is a real 64-bit integer, for `_arith`.
+
+        The stored C++ type does not answer this. A bN field is stored as
+        `uint64_t`, yet it holds at most 8 bits (the profile's `bits` rule) and
+        ksc types arithmetic over one as `int32_t`: `(hi << 8) | lo` with a b4
+        `hi` is `int32_t length()` in ksc's header. Widening on the stored type
+        gave `int64_t` there, a public-API difference (found on 0xB8C0, the
+        first spec with a bit field in a value instance). So a bN operand, and
+        an instance or ternary that only passes one through, is not wide.
+        """
+        tag = node[0]
+        if tag == "int":
+            return not prof.DOMAIN_LO <= node[1] <= prof.DOMAIN_HI
+        if tag == "name":
+            k = self.kind(node[1])
+            if k == "field":
+                f = self.fields[node[1]]
+                return f.kind == "prim" and not f.enum and f.prim in ("u8", "s8")
+            if k == "param":
+                return self.params[node[1]].type[:2] in ("u8", "s8")
+            i = self.instances[node[1]]
+            return False if i.enum else self._is_wide(i.expr)
+        if tag == "neg":
+            return self._is_wide(node[1])
+        if tag in ("bin", "tern"):
+            return self._is_wide(node[2]) or self._is_wide(node[3])
+        return False
+
     @staticmethod
-    def _arith(*types: str) -> str:
+    def _arith(*wide: bool) -> str:
         """Kaitai integer arithmetic yields a signed 32-bit result, widened to
-        64 bits when an operand is 64-bit."""
-        if any(t in ("int64_t", "uint64_t") for t in types):
-            return "int64_t"
-        return "int32_t"
+        64 bits when an operand is a real 64-bit integer (`_is_wide`)."""
+        return "int64_t" if any(wide) else "int32_t"
 
 
 # --------------------------------------------------------------------------

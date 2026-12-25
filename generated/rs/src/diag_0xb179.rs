@@ -17,6 +17,8 @@ pub struct Diag0xb179 {
 #[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
 #[deku(ctx = "id: i64", id = "id")]
 pub enum Diag0xb179Body {
+    #[deku(id = "1")]
+    V01(V01),
     #[deku(id = "2")]
     V02(V02),
     #[deku(id = "3")]
@@ -32,6 +34,7 @@ pub enum Diag0xb179Body {
 impl crate::rt::Dump for Diag0xb179Body {
     fn dump(&self, o: &mut String) {
         match self {
+            Diag0xb179Body::V01(v) => crate::rt::Dump::dump(v, o),
             Diag0xb179Body::V02(v) => crate::rt::Dump::dump(v, o),
             Diag0xb179Body::V03(v) => crate::rt::Dump::dump(v, o),
             Diag0xb179Body::V04V38Id4(v) => crate::rt::Dump::dump(v, o),
@@ -48,6 +51,59 @@ impl crate::rt::Dump for Diag0xb179 {
         crate::rt::Dump::dump(&self.version, o);
         o.push_str(",\"body\":");
         crate::rt::Dump::dump(&self.body, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V01 {
+    #[deku(count = "usize::try_from(3_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub hdr_pad_raw: Vec<u8>,
+    #[deku(endian = "little")]
+    pub earfcn: u16,
+    #[deku(endian = "little")]
+    pub pci: u16,
+    #[deku(endian = "little")]
+    pub sys_sf: u16,
+    #[deku(endian = "little")]
+    pub rsrp_raw: u16,
+    #[deku(endian = "little")]
+    pub rsrq_raw: u16,
+    pub n_neighbors: u8,
+    pub n_detected: u8,
+    #[deku(count = "usize::try_from(*n_neighbors as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub neighbors: Vec<NeighborV01>,
+    #[deku(count = "usize::try_from(*n_detected as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub detected: Vec<DetectedCellV01>,
+    #[deku(read_all)]
+    pub tail_raw: Vec<u8>,
+}
+
+impl crate::rt::Dump for V01 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"hdr_pad_raw\":");
+        crate::rt::Dump::dump(&self.hdr_pad_raw, o);
+        o.push_str(",\"earfcn\":");
+        crate::rt::Dump::dump(&self.earfcn, o);
+        o.push_str(",\"pci\":");
+        crate::rt::Dump::dump(&self.pci, o);
+        o.push_str(",\"sys_sf\":");
+        crate::rt::Dump::dump(&self.sys_sf, o);
+        o.push_str(",\"rsrp_raw\":");
+        crate::rt::Dump::dump(&self.rsrp_raw, o);
+        o.push_str(",\"rsrq_raw\":");
+        crate::rt::Dump::dump(&self.rsrq_raw, o);
+        o.push_str(",\"n_neighbors\":");
+        crate::rt::Dump::dump(&self.n_neighbors, o);
+        o.push_str(",\"n_detected\":");
+        crate::rt::Dump::dump(&self.n_detected, o);
+        o.push_str(",\"neighbors\":");
+        crate::rt::Dump::dump(&self.neighbors, o);
+        o.push_str(",\"detected\":");
+        crate::rt::Dump::dump(&self.detected, o);
+        o.push_str(",\"tail_raw\":");
+        crate::rt::Dump::dump(&self.tail_raw, o);
         o.push('}');
     }
 }
@@ -259,6 +315,44 @@ impl crate::rt::Dump for V04V38 {
         crate::rt::Dump::dump(&self.tail_raw, o);
         o.push_str(",\"cc_idx\":");
         crate::rt::Dump::dump(&self.cc_idx(), o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct NeighborV01 {
+    #[deku(endian = "little")]
+    pub pci: u16,
+    #[deku(endian = "little")]
+    pub rsrp_raw: u16,
+    #[deku(endian = "little")]
+    pub rsrq_raw: u16,
+}
+
+impl crate::rt::Dump for NeighborV01 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"pci\":");
+        crate::rt::Dump::dump(&self.pci, o);
+        o.push_str(",\"rsrp_raw\":");
+        crate::rt::Dump::dump(&self.rsrp_raw, o);
+        o.push_str(",\"rsrq_raw\":");
+        crate::rt::Dump::dump(&self.rsrq_raw, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct DetectedCellV01 {
+    #[deku(endian = "little")]
+    pub pci: u16,
+}
+
+impl crate::rt::Dump for DetectedCellV01 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"pci\":");
+        crate::rt::Dump::dump(&self.pci, o);
         o.push('}');
     }
 }

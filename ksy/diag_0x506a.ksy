@@ -31,6 +31,14 @@
 # on word_12, word_14, word_16, word_18 and word_20 (neutral offset names: no
 # evidence names them) and on header_byte1, field_23, word_24, field_28,
 # tail_raw (kept raw). 0x60 events: absent on all 10 bearing sidecars.
+#
+# Reviewed against diaggrok v5. v5 renamed fields only: the five
+# receiver words at +12..+21 are named by offset, gain_range_index and
+# field_26 replace names no evidence gave. This spec already carried the
+# neutral names, so no layout or field moved and regen writes no generated/
+# change. Corpus unchanged (675 records, v0x04 only). F3 re-read: 1,895 GSM L1
+# lines on one bearing capture, the labelled ones present, none naming
+# +12..+21.
 meta:
   id: diag_0x506a
   title: DIAG log 0x506A - GSM L1 new burst metrics
@@ -96,3 +104,7 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x04: {f3: bound, verdict: ground, fixtures: 4}

@@ -38,7 +38,8 @@ public:
 private:
     std::string m_opcode;
     uint8_t m_reserved_01;
-    uint16_t m_num_args;
+    uint8_t m_num_args;
+    uint8_t m_drop_count;
     uint8_t m_format_marker;
     uint32_t m_timestamp;
     std::string m_descriptor_tail;
@@ -51,7 +52,8 @@ private:
 public:
     std::string opcode() const { return m_opcode; }
     uint8_t reserved_01() const { return m_reserved_01; }
-    uint16_t num_args() const { return m_num_args; }
+    uint8_t num_args() const { return m_num_args; }
+    uint8_t drop_count() const { return m_drop_count; }
     uint8_t format_marker() const { return m_format_marker; }
     uint32_t timestamp() const { return m_timestamp; }
     std::string descriptor_tail() const { return m_descriptor_tail; }

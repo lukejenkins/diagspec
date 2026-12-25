@@ -570,6 +570,9 @@ impl V26 {
     pub fn sfn(&self) -> i64 {
         (self.sfn_subfn_raw() >> 9_i64) & 1023_i64
     }
+    pub fn subframe(&self) -> i64 {
+        (self.sfn_subfn_raw() >> 3_i64) & 15_i64
+    }
     pub fn sfn_stamped(&self) -> bool {
         (self.sfn_subfn_raw() & 524287_i64) != 0_i64
     }
@@ -610,6 +613,8 @@ impl crate::rt::Dump for V26 {
         crate::rt::Dump::dump(&self.sfn_subfn_raw(), o);
         o.push_str(",\"sfn\":");
         crate::rt::Dump::dump(&self.sfn(), o);
+        o.push_str(",\"subframe\":");
+        crate::rt::Dump::dump(&self.subframe(), o);
         o.push_str(",\"sfn_stamped\":");
         crate::rt::Dump::dump(&self.sfn_stamped(), o);
         o.push('}');

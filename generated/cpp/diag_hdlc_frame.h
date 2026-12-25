@@ -135,9 +135,9 @@ public:
         ~multi_radio_body_t();
 
     private:
-        uint8_t m_radio_id;
+        uint8_t m_version;
         std::string m_pad;
-        uint32_t m_tx_mask;
+        uint32_t m_wrapper_id;
         std::unique_ptr<diag_hdlc_frame_t::inner_frame_t> m_inner;
         diag_hdlc_frame_t* m__root;
         diag_hdlc_frame_t* m__parent;
@@ -145,9 +145,9 @@ public:
         std::unique_ptr<kaitai::kstream> m__io__raw_inner;
 
     public:
-        uint8_t radio_id() const { return m_radio_id; }
+        uint8_t version() const { return m_version; }
         std::string pad() const { return m_pad; }
-        uint32_t tx_mask() const { return m_tx_mask; }
+        uint32_t wrapper_id() const { return m_wrapper_id; }
         diag_hdlc_frame_t::inner_frame_t* inner() const { return m_inner.get(); }
         diag_hdlc_frame_t* _root() const { return m__root; }
         diag_hdlc_frame_t* _parent() const { return m__parent; }
@@ -401,7 +401,8 @@ public:
 
     private:
         uint8_t m_reserved_01;
-        uint16_t m_num_args;
+        uint8_t m_num_args;
+        uint8_t m_drop_count;
         uint8_t m_format_marker;
         uint32_t m_timestamp;
         std::string m_descriptor_tail;
@@ -413,7 +414,8 @@ public:
 
     public:
         uint8_t reserved_01() const { return m_reserved_01; }
-        uint16_t num_args() const { return m_num_args; }
+        uint8_t num_args() const { return m_num_args; }
+        uint8_t drop_count() const { return m_drop_count; }
         uint8_t format_marker() const { return m_format_marker; }
         uint32_t timestamp() const { return m_timestamp; }
         std::string descriptor_tail() const { return m_descriptor_tail; }

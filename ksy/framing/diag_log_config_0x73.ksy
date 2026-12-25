@@ -15,8 +15,9 @@
 #
 # The handshake is two steps:
 #
-#   1. RETRIEVE_ID_RANGES  ->  the modem answers with 16 u32s: how many
-#      log codes exist in each of the 16 log TYPES (equipment ids).
+#   1. RETRIEVE_ID_RANGES  ->  the modem answers with 16 u32s: the
+#      INCLUSIVE LAST ITEM of each of the 16 log TYPES (equipment ids), so
+#      a type answering v holds v + 1 codes, items 0..v.
 #   2. SET_MASK, once per non-empty type  ->  a bitmask with one bit per
 #      code in that type. Bit i of byte i/8, LSB first.
 #
@@ -85,11 +86,15 @@ seq:
     if: is_response
   - id: num_items_per_type
     doc: |
-      RETRIEVE_ID_RANGES response: how many log codes exist in each of the
-      16 log types, indexed by equipment id. A zero entry means that type
-      is absent on this build and must be SKIPPED - sending SET_MASK for
-      it is how you get a spurious failure. Fixed 16 entries, which is
-      why this response is always exactly 76 bytes.
+      RETRIEVE_ID_RANGES response: the INCLUSIVE LAST ITEM of each of the
+      16 log types, indexed by equipment id - NOT a count. A type
+      answering v holds items 0..v, so a SET_MASK covering it needs
+      num_items = v + 1. (The firmware's log_last_item_tbl; the MC7750 mask
+      check rejects only item > v, and stored values end in 0x..FF, never
+      0x..00.) The field id keeps its historical name. A zero entry means
+      that type is absent on this build and must be SKIPPED - sending
+      SET_MASK for it is how you get a spurious failure. Fixed 16 entries,
+      which is why this response is always exactly 76 bytes.
     type: u4
     repeat: expr
     repeat-expr: 16
@@ -116,9 +121,12 @@ types:
         type: u4
       - id: num_items
         doc: |
-          Number of codes in this type, echoed from RETRIEVE_ID_RANGES.
-          Sizes the mask, so a value that disagrees with the modem's own
-          range answer produces a length the modem will reject.
+          Number of codes the mask covers: the RETRIEVE_ID_RANGES value
+          for this type PLUS ONE (that value is the inclusive last item).
+          Sizes the mask. The response echoes it verbatim: an
+          EG25-G accepted, echoed and stored num_items = v + 9 without
+          clipping, so the echo proves only what was sent, not what the
+          build considers valid.
         type: u4
       - id: mask
         doc: |

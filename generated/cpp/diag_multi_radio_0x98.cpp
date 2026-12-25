@@ -28,9 +28,9 @@ void diag_multi_radio_0x98_t::_read() {
     if (!(m_opcode == std::string("\x98", 1))) {
         throw kaitai::validation_not_equal_error<std::string>(std::string("\x98", 1), m_opcode, m__io, std::string("/seq/0"));
     }
-    m_radio_id = m__io->read_u1();
+    m_version = m__io->read_u1();
     m_pad = m__io->read_bytes(2);
-    m_tx_mask = m__io->read_u4le();
+    m_wrapper_id = m__io->read_u4le();
     m__raw_inner = m__io->read_bytes_full();
     m__io__raw_inner = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_inner));
     m_inner = std::unique_ptr<diag_multi_radio_0x98_t::inner_frame_t>(new diag_multi_radio_0x98_t::inner_frame_t(m__io__raw_inner.get(), this, m__root));

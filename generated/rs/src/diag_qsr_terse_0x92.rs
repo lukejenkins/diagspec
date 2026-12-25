@@ -11,8 +11,8 @@ pub struct DiagQsrTerse0x92 {
     #[deku(assert_eq = "[0x92]")]
     pub opcode: [u8; 1],
     pub reserved_01: u8,
-    #[deku(endian = "little")]
-    pub num_args: u16,
+    pub num_args: u8,
+    pub drop_count: u8,
     pub format_marker: u8,
     #[deku(endian = "little")]
     pub timestamp: u32,
@@ -39,6 +39,8 @@ impl crate::rt::Dump for DiagQsrTerse0x92 {
         crate::rt::Dump::dump(&self.reserved_01, o);
         o.push_str(",\"num_args\":");
         crate::rt::Dump::dump(&self.num_args, o);
+        o.push_str(",\"drop_count\":");
+        crate::rt::Dump::dump(&self.drop_count, o);
         o.push_str(",\"format_marker\":");
         crate::rt::Dump::dump(&self.format_marker, o);
         o.push_str(",\"timestamp\":");

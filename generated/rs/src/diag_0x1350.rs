@@ -84,19 +84,77 @@ impl crate::rt::Dump for V05 {
 
 #[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
 pub struct V06 {
-    pub const_06: u8,
-    pub reserved_2: u8,
-    #[deku(count = "usize::try_from(7_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
-    pub hdr_var7: Vec<u8>,
-    #[deku(count = "usize::try_from(3_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
-    pub reserved_10: Vec<u8>,
+    pub record_kind: u8,
+    pub byte_2: u8,
+    #[deku(count = "usize::try_from(4_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub hdr_var4: Vec<u8>,
+    #[deku(endian = "little")]
+    pub sys_time_lo: u32,
+    #[deku(endian = "little")]
+    pub sys_time_hi: u16,
     pub const_13: u8,
     pub flag14: u8,
     #[deku(count = "usize::try_from(2_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
     pub reserved_15: Vec<u8>,
     pub hdr_slot: V06Entry,
-    #[deku(count = "usize::try_from(2_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
-    pub marker_a: Vec<u8>,
+    #[deku(endian = "little")]
+    pub marker_word: u16,
+    #[deku(ctx = "((*record_kind as i64) << 16_i64) | (*marker_word as i64)")]
+    pub form: V06Form,
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+#[deku(ctx = "id: i64", id = "id")]
+pub enum V06Form {
+    #[deku(id = "459098")]
+    V06Hdr(V06Hdr),
+    #[deku(id = "393216")]
+    V06Mdm9600(V06Mdm9600),
+    #[deku(id_pat = "_", writer = "match self { Self::V061x(v) => deku::DekuWriter::to_writer(v, deku::writer, ()), _ => Ok(()) }")]
+    V061x(V061x),
+}
+
+impl crate::rt::Dump for V06Form {
+    fn dump(&self, o: &mut String) {
+        match self {
+            V06Form::V06Hdr(v) => crate::rt::Dump::dump(v, o),
+            V06Form::V06Mdm9600(v) => crate::rt::Dump::dump(v, o),
+            V06Form::V061x(v) => crate::rt::Dump::dump(v, o),
+        }
+    }
+}
+
+impl crate::rt::Dump for V06 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"record_kind\":");
+        crate::rt::Dump::dump(&self.record_kind, o);
+        o.push_str(",\"byte_2\":");
+        crate::rt::Dump::dump(&self.byte_2, o);
+        o.push_str(",\"hdr_var4\":");
+        crate::rt::Dump::dump(&self.hdr_var4, o);
+        o.push_str(",\"sys_time_lo\":");
+        crate::rt::Dump::dump(&self.sys_time_lo, o);
+        o.push_str(",\"sys_time_hi\":");
+        crate::rt::Dump::dump(&self.sys_time_hi, o);
+        o.push_str(",\"const_13\":");
+        crate::rt::Dump::dump(&self.const_13, o);
+        o.push_str(",\"flag14\":");
+        crate::rt::Dump::dump(&self.flag14, o);
+        o.push_str(",\"reserved_15\":");
+        crate::rt::Dump::dump(&self.reserved_15, o);
+        o.push_str(",\"hdr_slot\":");
+        crate::rt::Dump::dump(&self.hdr_slot, o);
+        o.push_str(",\"marker_word\":");
+        crate::rt::Dump::dump(&self.marker_word, o);
+        o.push_str(",\"form\":");
+        crate::rt::Dump::dump(&self.form, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V061x {
     pub cfg_b27: u8,
     pub marker_tail: u8,
     pub n_entries: u8,
@@ -110,28 +168,10 @@ pub struct V06 {
     pub trailing: Vec<u8>,
 }
 
-impl crate::rt::Dump for V06 {
+impl crate::rt::Dump for V061x {
     fn dump(&self, o: &mut String) {
         o.push('{');
-        o.push_str("\"const_06\":");
-        crate::rt::Dump::dump(&self.const_06, o);
-        o.push_str(",\"reserved_2\":");
-        crate::rt::Dump::dump(&self.reserved_2, o);
-        o.push_str(",\"hdr_var7\":");
-        crate::rt::Dump::dump(&self.hdr_var7, o);
-        o.push_str(",\"reserved_10\":");
-        crate::rt::Dump::dump(&self.reserved_10, o);
-        o.push_str(",\"const_13\":");
-        crate::rt::Dump::dump(&self.const_13, o);
-        o.push_str(",\"flag14\":");
-        crate::rt::Dump::dump(&self.flag14, o);
-        o.push_str(",\"reserved_15\":");
-        crate::rt::Dump::dump(&self.reserved_15, o);
-        o.push_str(",\"hdr_slot\":");
-        crate::rt::Dump::dump(&self.hdr_slot, o);
-        o.push_str(",\"marker_a\":");
-        crate::rt::Dump::dump(&self.marker_a, o);
-        o.push_str(",\"cfg_b27\":");
+        o.push_str("\"cfg_b27\":");
         crate::rt::Dump::dump(&self.cfg_b27, o);
         o.push_str(",\"marker_tail\":");
         crate::rt::Dump::dump(&self.marker_tail, o);
@@ -145,6 +185,120 @@ impl crate::rt::Dump for V06 {
         crate::rt::Dump::dump(&self.trailer, o);
         o.push_str(",\"trailing\":");
         crate::rt::Dump::dump(&self.trailing, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V06Hdr {
+    #[deku(endian = "little")]
+    pub temp_mdegc: u16,
+    pub n_entries: u8,
+    #[deku(count = "usize::try_from(5_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub reserved_30: Vec<u8>,
+    #[deku(count = "usize::try_from(*n_entries as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub entries: Vec<V06Entry>,
+    #[deku(count = "usize::try_from(10_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub trailer: Vec<u8>,
+    #[deku(read_all)]
+    pub trailing: Vec<u8>,
+}
+
+impl crate::rt::Dump for V06Hdr {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"temp_mdegc\":");
+        crate::rt::Dump::dump(&self.temp_mdegc, o);
+        o.push_str(",\"n_entries\":");
+        crate::rt::Dump::dump(&self.n_entries, o);
+        o.push_str(",\"reserved_30\":");
+        crate::rt::Dump::dump(&self.reserved_30, o);
+        o.push_str(",\"entries\":");
+        crate::rt::Dump::dump(&self.entries, o);
+        o.push_str(",\"trailer\":");
+        crate::rt::Dump::dump(&self.trailer, o);
+        o.push_str(",\"trailing\":");
+        crate::rt::Dump::dump(&self.trailing, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V06Mdm9600 {
+    #[deku(count = "usize::try_from(2_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub reserved_27: Vec<u8>,
+    pub temp_degc: u8,
+    #[deku(count = "usize::try_from(3_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub reserved_30: Vec<u8>,
+    pub n_slots: u8,
+    #[deku(count = "usize::try_from(3_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub reserved_34: Vec<u8>,
+    #[deku(endian = "little")]
+    pub band_class: u16,
+    #[deku(endian = "little")]
+    pub channel: u16,
+    #[deku(endian = "little")]
+    pub dl_freq_mhz: u16,
+    #[deku(count = "usize::try_from(2_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub reserved_43: Vec<u8>,
+    #[deku(count = "usize::try_from(*n_slots as i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub slots: Vec<V06Mdm9600Slot>,
+    #[deku(read_all)]
+    pub trailing: Vec<u8>,
+}
+
+impl crate::rt::Dump for V06Mdm9600 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"reserved_27\":");
+        crate::rt::Dump::dump(&self.reserved_27, o);
+        o.push_str(",\"temp_degc\":");
+        crate::rt::Dump::dump(&self.temp_degc, o);
+        o.push_str(",\"reserved_30\":");
+        crate::rt::Dump::dump(&self.reserved_30, o);
+        o.push_str(",\"n_slots\":");
+        crate::rt::Dump::dump(&self.n_slots, o);
+        o.push_str(",\"reserved_34\":");
+        crate::rt::Dump::dump(&self.reserved_34, o);
+        o.push_str(",\"band_class\":");
+        crate::rt::Dump::dump(&self.band_class, o);
+        o.push_str(",\"channel\":");
+        crate::rt::Dump::dump(&self.channel, o);
+        o.push_str(",\"dl_freq_mhz\":");
+        crate::rt::Dump::dump(&self.dl_freq_mhz, o);
+        o.push_str(",\"reserved_43\":");
+        crate::rt::Dump::dump(&self.reserved_43, o);
+        o.push_str(",\"slots\":");
+        crate::rt::Dump::dump(&self.slots, o);
+        o.push_str(",\"trailing\":");
+        crate::rt::Dump::dump(&self.trailing, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V06Mdm9600Slot {
+    #[deku(endian = "little")]
+    pub vco: u16,
+    #[deku(endian = "little")]
+    pub w1: i16,
+    #[deku(endian = "little")]
+    pub w2: i16,
+    #[deku(endian = "little")]
+    pub rot_q2: i16,
+}
+
+impl crate::rt::Dump for V06Mdm9600Slot {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"vco\":");
+        crate::rt::Dump::dump(&self.vco, o);
+        o.push_str(",\"w1\":");
+        crate::rt::Dump::dump(&self.w1, o);
+        o.push_str(",\"w2\":");
+        crate::rt::Dump::dump(&self.w2, o);
+        o.push_str(",\"rot_q2\":");
+        crate::rt::Dump::dump(&self.rot_q2, o);
         o.push('}');
     }
 }

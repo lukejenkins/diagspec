@@ -77,7 +77,8 @@ void diag_0x1c8f_t::v0a_t::_read() {
     m_gps_svs_used_mask = m__io->read_u8le();
     m_glonass_svs_used_mask = m__io->read_u8le();
     m_galileo_svs_used_mask = m__io->read_u8le();
-    m_reserved_bds_qzss_navic = m__io->read_bytes(28);
+    m_beidou_svs_used_mask = m__io->read_u8le();
+    m_reserved_bds_qzss_navic = m__io->read_bytes(20);
     m_pos_tech_mask = m__io->read_u4le();
     m_reserved_0xcd = m__io->read_bytes(76);
     m_u32_0x119 = m__io->read_u4le();
@@ -165,7 +166,8 @@ void diag_0x1c8f_t::v12_t::_read() {
     m_gps_svs_used_mask = m__io->read_u8le();
     m_glonass_svs_used_mask = m__io->read_u8le();
     m_galileo_svs_used_mask = m__io->read_u8le();
-    m_reserved_bds_qzss_navic = m__io->read_bytes(28);
+    m_beidou_svs_used_mask = m__io->read_u8le();
+    m_reserved_bds_qzss_navic = m__io->read_bytes(20);
     m_pos_tech_mask = m__io->read_u4le();
     m_reserved_0xcd = m__io->read_bytes(76);
     m_u32_0x119 = m__io->read_u4le();

@@ -263,14 +263,19 @@ types:
       F3 - which is why `inner.opcode` is modelled as the full enum
       here rather than asserted to be log_f.
     seq:
-      - id: radio_id
-        doc: Which radio/subsystem produced the inner frame.
+      - id: version
+        doc: |
+          Header version, `1` in every CRC-valid frame measured (SDX24,
+          SDX55, SDX72). Formerly named `radio_id`.
         type: u1
       - id: pad
         doc: Two bytes, observed zero.
         size: 2
-      - id: tx_mask
-        doc: Transmit/route mask identifying the producing radio.
+      - id: wrapper_id
+        doc: |
+          Varies between wrapped streams (0, 1, 2, 0xFFFFFFFF observed);
+          likely one copy per subscription. Split a wrapped stream
+          by this value. Formerly named `tx_mask`.
         type: u4
       - id: inner
         doc: |
@@ -592,11 +597,18 @@ types:
       tier, where a version byte gates the layout and MUST be asserted.)
     seq:
       - id: reserved_01
-        doc: Observed 0x00 on every chipset measured.
+        doc: |
+          Timestamp type. 0x00 on MDM9207 and MDM9230, 0x02 on MDM9x15
+          (EM7355). Not asserted.
         type: u1
       - id: num_args
         doc: Drives the hard length invariant body_len == 24 + 4*num_args.
-        type: u2
+        type: u1
+      - id: drop_count
+        doc: |
+          Messages lost since the previous one, saturating at 255. Not the
+          high byte of num_args.
+        type: u1
       - id: format_marker
         doc: |
           CHIPSET-SPECIFIC, not universal. 0x09 on MDM9207 (EG25-G), 0x00

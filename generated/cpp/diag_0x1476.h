@@ -20,6 +20,7 @@ class diag_0x1476_t : public kaitai::kstruct {
 public:
     class fix_block_t;
     class pos_tail_t;
+    class v00_t;
     class v02_t;
     class pos_fmt_t;
     class mdm9600_t;
@@ -124,6 +125,61 @@ public:
         uint8_t total_bds_svs() const { return m_total_bds_svs; }
         diag_0x1476_t* _root() const { return m__root; }
         kaitai::kstruct* _parent() const { return m__parent; }
+    };
+
+    class v00_t : public kaitai::kstruct {
+
+    public:
+
+        v00_t(kaitai::kstream* p__io, diag_0x1476_t* p__parent = nullptr, diag_0x1476_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v00_t();
+
+    private:
+        uint32_t m_f_count;
+        uint8_t m_pos_source;
+        uint32_t m_reserved1;
+        uint16_t m_pos_vel_flag;
+        uint32_t m_pos_vel_flag2;
+        uint8_t m_failure_code;
+        uint16_t m_fix_events;
+        uint16_t m_gps_week;
+        uint32_t m_gps_tow_ms;
+        uint8_t m_glo_four_year;
+        uint16_t m_glo_days;
+        uint32_t m_glo_tow_ms;
+        uint32_t m_pos_count;
+        double m_lat_rad;
+        double m_lon_rad;
+        float m_alt_m;
+        std::string m_trailer;
+        diag_0x1476_t* m__root;
+        diag_0x1476_t* m__parent;
+
+    public:
+        uint32_t f_count() const { return m_f_count; }
+        uint8_t pos_source() const { return m_pos_source; }
+        uint32_t reserved1() const { return m_reserved1; }
+        uint16_t pos_vel_flag() const { return m_pos_vel_flag; }
+        uint32_t pos_vel_flag2() const { return m_pos_vel_flag2; }
+        uint8_t failure_code() const { return m_failure_code; }
+        uint16_t fix_events() const { return m_fix_events; }
+        uint16_t gps_week() const { return m_gps_week; }
+        uint32_t gps_tow_ms() const { return m_gps_tow_ms; }
+        uint8_t glo_four_year() const { return m_glo_four_year; }
+        uint16_t glo_days() const { return m_glo_days; }
+        uint32_t glo_tow_ms() const { return m_glo_tow_ms; }
+        uint32_t pos_count() const { return m_pos_count; }
+        double lat_rad() const { return m_lat_rad; }
+        double lon_rad() const { return m_lon_rad; }
+        float alt_m() const { return m_alt_m; }
+        std::string trailer() const { return m_trailer; }
+        diag_0x1476_t* _root() const { return m__root; }
+        diag_0x1476_t* _parent() const { return m__parent; }
     };
 
     class v02_t : public kaitai::kstruct {

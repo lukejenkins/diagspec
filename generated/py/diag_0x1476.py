@@ -22,7 +22,9 @@ class Diag0x1476(KaitaiStruct):
     def _read(self):
         self.version = self._io.read_u1()
         _on = self.version
-        if _on == 2:
+        if _on == 0:
+            self.body = Diag0x1476.V00(self._io, self, self._root)
+        elif _on == 2:
             self.body = Diag0x1476.V02(self._io, self, self._root)
         elif _on == 4:
             self.body = Diag0x1476.Compact(13, self._io, self, self._root)
@@ -94,6 +96,34 @@ class Diag0x1476(KaitaiStruct):
             self.total_glo_svs = self._io.read_u1()
             self.num_bds_svs = self._io.read_u1()
             self.total_bds_svs = self._io.read_u1()
+
+
+    class V00(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0x1476.V00, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.f_count = self._io.read_u4le()
+            self.pos_source = self._io.read_u1()
+            self.reserved1 = self._io.read_u4le()
+            self.pos_vel_flag = self._io.read_u2le()
+            self.pos_vel_flag2 = self._io.read_u4le()
+            self.failure_code = self._io.read_u1()
+            self.fix_events = self._io.read_u2le()
+            self.gps_week = self._io.read_u2le()
+            self.gps_tow_ms = self._io.read_u4le()
+            self.glo_four_year = self._io.read_u1()
+            self.glo_days = self._io.read_u2le()
+            self.glo_tow_ms = self._io.read_u4le()
+            self.pos_count = self._io.read_u4le()
+            self.lat_rad = self._io.read_f8le()
+            self.lon_rad = self._io.read_f8le()
+            self.alt_m = self._io.read_f4le()
+            self.trailer = self._io.read_bytes_full()
 
 
     class V02(KaitaiStruct):

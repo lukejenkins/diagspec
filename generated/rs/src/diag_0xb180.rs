@@ -21,6 +21,8 @@ pub enum Diag0xb180Body {
     V05(V05),
     #[deku(id = "4")]
     V04(V04),
+    #[deku(id = "2")]
+    V02(V02),
     #[deku(id_pat = "_", writer = "match self { Self::UnknownVersion(v) => deku::DekuWriter::to_writer(v, deku::writer, ()), _ => Ok(()) }")]
     UnknownVersion(UnknownVersion),
 }
@@ -30,6 +32,7 @@ impl crate::rt::Dump for Diag0xb180Body {
         match self {
             Diag0xb180Body::V05(v) => crate::rt::Dump::dump(v, o),
             Diag0xb180Body::V04(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb180Body::V02(v) => crate::rt::Dump::dump(v, o),
             Diag0xb180Body::UnknownVersion(v) => crate::rt::Dump::dump(v, o),
         }
     }
@@ -142,6 +145,123 @@ impl crate::rt::Dump for V04 {
         crate::rt::Dump::dump(&self.reserved_7, o);
         o.push_str(",\"layout\":");
         crate::rt::Dump::dump(&self.layout, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V02 {
+    pub subtag: u8,
+    #[deku(endian = "little")]
+    pub reserved_2: u16,
+    #[deku(endian = "little")]
+    pub earfcn: u16,
+    #[deku(endian = "little")]
+    pub cell_count_field: u16,
+    #[deku(read_all)]
+    pub slots: Vec<Block20>,
+}
+
+impl V02 {
+    pub fn count_n(&self) -> i64 {
+        (self.cell_count_field as i64) >> 6_i64
+    }
+    pub fn count_low6(&self) -> i64 {
+        (self.cell_count_field as i64) & 63_i64
+    }
+}
+
+impl crate::rt::Dump for V02 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"subtag\":");
+        crate::rt::Dump::dump(&self.subtag, o);
+        o.push_str(",\"reserved_2\":");
+        crate::rt::Dump::dump(&self.reserved_2, o);
+        o.push_str(",\"earfcn\":");
+        crate::rt::Dump::dump(&self.earfcn, o);
+        o.push_str(",\"cell_count_field\":");
+        crate::rt::Dump::dump(&self.cell_count_field, o);
+        o.push_str(",\"slots\":");
+        crate::rt::Dump::dump(&self.slots, o);
+        o.push_str(",\"count_n\":");
+        crate::rt::Dump::dump(&self.count_n(), o);
+        o.push_str(",\"count_low6\":");
+        crate::rt::Dump::dump(&self.count_low6(), o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct Block20 {
+    #[deku(endian = "little")]
+    pub w0: u32,
+    #[deku(endian = "little")]
+    pub w1: u32,
+    #[deku(endian = "little")]
+    pub w2: u32,
+    #[deku(endian = "little")]
+    pub w3: u32,
+    #[deku(endian = "little")]
+    pub w4: u32,
+}
+
+impl Block20 {
+    pub fn pci(&self) -> i64 {
+        (self.w0 as i64) & 511_i64
+    }
+    pub fn w0_flags_raw(&self) -> i64 {
+        ((self.w0 as i64) >> 15_i64) & 3_i64
+    }
+    pub fn rsrp_raw(&self) -> i64 {
+        (self.w1 as i64) & 511_i64
+    }
+    pub fn rsrq_raw(&self) -> i64 {
+        ((self.w1 as i64) >> 9_i64) & 127_i64
+    }
+    pub fn rsrp_coarse_raw(&self) -> i64 {
+        ((self.w1 as i64) >> 23_i64) & 31_i64
+    }
+    pub fn w1_hi_raw(&self) -> i64 {
+        ((self.w1 as i64) >> 28_i64) & 15_i64
+    }
+    pub fn ttl_ref_time_ant0(&self) -> i64 {
+        ((self.w3 as i64) >> 11_i64) & 524287_i64
+    }
+    pub fn ttl_ref_time_ant1(&self) -> i64 {
+        ((self.w4 as i64) >> 11_i64) & 524287_i64
+    }
+}
+
+impl crate::rt::Dump for Block20 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"w0\":");
+        crate::rt::Dump::dump(&self.w0, o);
+        o.push_str(",\"w1\":");
+        crate::rt::Dump::dump(&self.w1, o);
+        o.push_str(",\"w2\":");
+        crate::rt::Dump::dump(&self.w2, o);
+        o.push_str(",\"w3\":");
+        crate::rt::Dump::dump(&self.w3, o);
+        o.push_str(",\"w4\":");
+        crate::rt::Dump::dump(&self.w4, o);
+        o.push_str(",\"pci\":");
+        crate::rt::Dump::dump(&self.pci(), o);
+        o.push_str(",\"w0_flags_raw\":");
+        crate::rt::Dump::dump(&self.w0_flags_raw(), o);
+        o.push_str(",\"rsrp_raw\":");
+        crate::rt::Dump::dump(&self.rsrp_raw(), o);
+        o.push_str(",\"rsrq_raw\":");
+        crate::rt::Dump::dump(&self.rsrq_raw(), o);
+        o.push_str(",\"rsrp_coarse_raw\":");
+        crate::rt::Dump::dump(&self.rsrp_coarse_raw(), o);
+        o.push_str(",\"w1_hi_raw\":");
+        crate::rt::Dump::dump(&self.w1_hi_raw(), o);
+        o.push_str(",\"ttl_ref_time_ant0\":");
+        crate::rt::Dump::dump(&self.ttl_ref_time_ant0(), o);
+        o.push_str(",\"ttl_ref_time_ant1\":");
+        crate::rt::Dump::dump(&self.ttl_ref_time_ant1(), o);
         o.push('}');
     }
 }

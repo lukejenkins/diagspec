@@ -10,6 +10,11 @@
 # Per-version profile (docs/ksy-profile.md): one type per layout regime behind
 # `switch-on: version`, every byte a named sequential field.
 #
+#   * version=0x01 -> `v01`: 16 B header with ONE copy of each measurement,
+#     6 B neighbours and 2 B detected cells (PCI only) (Pantech UML290 MDM9600).
+#     Its scale is coarser: RSRP raw/4 - 140 dBm, RSRQ raw/8 - 20 dB. diaggrok
+#     reports the fields it has no wire bytes for as None (cc_word as 0), so
+#     they are out of the v01 diff and pinned by the test.
 #   * version=0x02 -> `v02`: 20 B header, v0x03 without the 4 B cc_word
 #     (BandLuxe C505 MDM9200 / C525 MDM9600: Cat-3, no carrier aggregation).
 #     diaggrok reports cc_word = cc_idx = 0 for it; those are a default, not
@@ -23,12 +28,13 @@
 #     junk (below).
 #   * anything else -> `unknown_version`, bytes kept (diaggrok declines).
 #
-# Both regimes are then n_neighbors x 12 B `neighbor` entries, n_detected x
+# From v0x02 on, the header is followed by n_neighbors x 12 B `neighbor` entries, n_detected x
 # 16 B `detected_cell` entries, and a 12k B tail (`tail_raw`: always 0 B on
 # v0x02, 0/24 B on v0x03,
 # 0/12 on v0x04, 0..48 on v0x38, non-zero on 43 unique v0x38 records). diaggrok
 # rejects a record whose tail is not a multiple of 12;
-# the profile cannot read the record length, so the spec keeps the tail raw
+# on v0x01 the tail is 6k B (0/6/12/24 seen, all zero) and the modulus is 6.
+# The profile cannot read the record length, so the spec keeps the tail raw
 # and tests/test_diag_0xb179_per_version.py pins the modulus.
 #
 # RAW_FIELDS (per version, the equivalence registry): version, cc_word, cc_idx
@@ -36,6 +42,8 @@
 # copies, the counts, every neighbor / detected_cell field, tail_raw, and the
 # header pads hdr_pad_raw [1:4] / count_pad_raw [26:28]. v02 has no cc_word,
 # so its Variant diffs the same set without cc_word / cc_idx / count_pad_raw.
+# v01 also drops the second copies, the neighbour pad and every detected field
+# but pci.
 #
 # ⭐ THE GAP THIS SPEC FOUND (diaggrok v4): v3 read past both pads. A corpus
 # walk (256 captures, 192,124 unique records) has them zero on every v0x03 /
@@ -44,10 +52,11 @@
 # them, so they are raw and unnamed, and they are in the diff.
 #
 # ENRICHMENT (out of the diff): rsrp_dbm = raw/16 - 180, rsrq_db = raw/16 - 30
-# (scaling), and diaggrok's per-entry `idx` (an enumeration, not a wire byte).
+# (scaling; v0x01 as above), and diaggrok's per-entry `idx` (an enumeration, not a wire byte).
 #
-# Fixtures: 9 committed .hex records across five chipset generations
-# (v0x02 C525 empty + neighbour/detected, C505 with sys_sf 10240; v0x03
+# Fixtures: 12 committed .hex records across five chipset generations
+# (v0x01 UML290: three neighbours, neighbour + detected + 6 B tail, empty with
+# a 12 B tail; v0x02 C525 empty + neighbour/detected, C505 with sys_sf 10240; v0x03
 # T77W595; v0x04 EM7565 + a 2-neighbour record; v0x38 EM9291 SCC with a
 # 12 B tail, an RM520N-class neighbour/detected record, and a T99W640 record
 # with live pads, cc_word junk and a non-zero neighbour pad).
@@ -57,18 +66,49 @@ meta:
   license: Apache-2.0
   endian: le
 seq:
-  - id: version            # [0] Layer-1 version gate: 0x02 / 0x03 / 0x04 / 0x38
+  - id: version            # [0] Layer-1 version gate: 0x01 / 0x02 / 0x03 / 0x04 / 0x38
     type: u1
   - id: body
     type:
       switch-on: version
       cases:
+        0x01: v01
         0x02: v02
         0x03: v03
         0x04: v04_v38
         0x38: v04_v38
         _: unknown_version
 types:
+  v01:
+    doc: 16 B header (u16 EARFCN, one copy per measurement), then the 6 B neighbour
+      and 2 B detected tables.
+    seq:
+      - id: hdr_pad_raw     # [1:4] header pad; zero on every v0x01 record
+        size: 3
+      - id: earfcn          # [4:6] serving EARFCN, u16 (0x60 1611 NEW_CELL_IND freq)
+        type: u2
+      - id: pci             # [6:8] serving PCI (0x60 1611 NEW_CELL_IND pci)
+        type: u2
+      - id: sys_sf          # [8:10] system subframe number, SFN*10 + sf
+        type: u2
+      - id: rsrp_raw        # [10:12] filtered serving RSRP; dBm = raw/4 - 140 (enrichment)
+        type: u2
+      - id: rsrq_raw        # [12:14] filtered serving RSRQ; dB = raw/8 - 20 (enrichment)
+        type: u2
+      - id: n_neighbors     # [14]
+        type: u1
+      - id: n_detected      # [15]
+        type: u1
+      - id: neighbors
+        type: neighbor_v01
+        repeat: expr
+        repeat-expr: n_neighbors
+      - id: detected
+        type: detected_cell_v01
+        repeat: expr
+        repeat-expr: n_detected
+      - id: tail_raw        # 6k B zero tail, k = 0/1/2/4 on the corpus
+        size-eos: true
   v02:
     doc: 20 B header (u16 EARFCN, no cc_word), then the neighbour and detected tables.
     seq:
@@ -180,6 +220,20 @@ types:
     instances:
       cc_idx:
         value: cc_word & 7
+  neighbor_v01:
+    doc: 6 B v0x01 neighbour entry. An unmeasured neighbour reads rsrp_raw 560 and rsrq_raw 160.
+    seq:
+      - id: pci
+        type: u2
+      - id: rsrp_raw        # enrichment scale raw/4 - 140
+        type: u2
+      - id: rsrq_raw        # enrichment scale raw/8 - 20
+        type: u2
+  detected_cell_v01:
+    doc: 2 B v0x01 detected-cell entry, a search hit not yet measured.
+    seq:
+      - id: pci
+        type: u2
   neighbor:
     doc: 12 B intra-frequency neighbour entry.
     seq:
@@ -213,3 +267,11 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x01: {f3: bound, verdict: ground, fixtures: 3}
+  0x02: {f3: bound, verdict: ground, fixtures: 3}
+  0x03: {f3: bound, verdict: ground, fixtures: 1}
+  0x04: {f3: bound, verdict: ground, fixtures: 2}
+  0x38: {f3: bound, verdict: ground, fixtures: 3}

@@ -19,9 +19,12 @@ class diag_0xb179_t;
 class diag_0xb179_t : public kaitai::kstruct {
 
 public:
+    class v01_t;
     class v02_t;
     class v03_t;
     class v04_v38_t;
+    class neighbor_v01_t;
+    class detected_cell_v01_t;
     class neighbor_t;
     class detected_cell_t;
     class unknown_version_t;
@@ -33,6 +36,49 @@ private:
 
 public:
     ~diag_0xb179_t();
+
+    class v01_t : public kaitai::kstruct {
+
+    public:
+
+        v01_t(kaitai::kstream* p__io, diag_0xb179_t* p__parent = nullptr, diag_0xb179_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v01_t();
+
+    private:
+        std::string m_hdr_pad_raw;
+        uint16_t m_earfcn;
+        uint16_t m_pci;
+        uint16_t m_sys_sf;
+        uint16_t m_rsrp_raw;
+        uint16_t m_rsrq_raw;
+        uint8_t m_n_neighbors;
+        uint8_t m_n_detected;
+        std::unique_ptr<std::vector<std::unique_ptr<diag_0xb179_t::neighbor_v01_t>>> m_neighbors;
+        std::unique_ptr<std::vector<std::unique_ptr<diag_0xb179_t::detected_cell_v01_t>>> m_detected;
+        std::string m_tail_raw;
+        diag_0xb179_t* m__root;
+        diag_0xb179_t* m__parent;
+
+    public:
+        std::string hdr_pad_raw() const { return m_hdr_pad_raw; }
+        uint16_t earfcn() const { return m_earfcn; }
+        uint16_t pci() const { return m_pci; }
+        uint16_t sys_sf() const { return m_sys_sf; }
+        uint16_t rsrp_raw() const { return m_rsrp_raw; }
+        uint16_t rsrq_raw() const { return m_rsrq_raw; }
+        uint8_t n_neighbors() const { return m_n_neighbors; }
+        uint8_t n_detected() const { return m_n_detected; }
+        std::vector<std::unique_ptr<diag_0xb179_t::neighbor_v01_t>>* neighbors() const { return m_neighbors.get(); }
+        std::vector<std::unique_ptr<diag_0xb179_t::detected_cell_v01_t>>* detected() const { return m_detected.get(); }
+        std::string tail_raw() const { return m_tail_raw; }
+        diag_0xb179_t* _root() const { return m__root; }
+        diag_0xb179_t* _parent() const { return m__parent; }
+    };
 
     class v02_t : public kaitai::kstruct {
 
@@ -193,6 +239,56 @@ public:
         std::string tail_raw() const { return m_tail_raw; }
         diag_0xb179_t* _root() const { return m__root; }
         diag_0xb179_t* _parent() const { return m__parent; }
+    };
+
+    class neighbor_v01_t : public kaitai::kstruct {
+
+    public:
+
+        neighbor_v01_t(kaitai::kstream* p__io, diag_0xb179_t::v01_t* p__parent = nullptr, diag_0xb179_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~neighbor_v01_t();
+
+    private:
+        uint16_t m_pci;
+        uint16_t m_rsrp_raw;
+        uint16_t m_rsrq_raw;
+        diag_0xb179_t* m__root;
+        diag_0xb179_t::v01_t* m__parent;
+
+    public:
+        uint16_t pci() const { return m_pci; }
+        uint16_t rsrp_raw() const { return m_rsrp_raw; }
+        uint16_t rsrq_raw() const { return m_rsrq_raw; }
+        diag_0xb179_t* _root() const { return m__root; }
+        diag_0xb179_t::v01_t* _parent() const { return m__parent; }
+    };
+
+    class detected_cell_v01_t : public kaitai::kstruct {
+
+    public:
+
+        detected_cell_v01_t(kaitai::kstream* p__io, diag_0xb179_t::v01_t* p__parent = nullptr, diag_0xb179_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~detected_cell_v01_t();
+
+    private:
+        uint16_t m_pci;
+        diag_0xb179_t* m__root;
+        diag_0xb179_t::v01_t* m__parent;
+
+    public:
+        uint16_t pci() const { return m_pci; }
+        diag_0xb179_t* _root() const { return m__root; }
+        diag_0xb179_t::v01_t* _parent() const { return m__parent; }
     };
 
     class neighbor_t : public kaitai::kstruct {

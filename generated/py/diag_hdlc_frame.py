@@ -137,9 +137,9 @@ class DiagHdlcFrame(KaitaiStruct):
             self._read()
 
         def _read(self):
-            self.radio_id = self._io.read_u1()
+            self.version = self._io.read_u1()
             self.pad = self._io.read_bytes(2)
-            self.tx_mask = self._io.read_u4le()
+            self.wrapper_id = self._io.read_u4le()
             self._raw_inner = self._io.read_bytes_full()
             _io__raw_inner = KaitaiStream(BytesIO(self._raw_inner))
             self.inner = DiagHdlcFrame.InnerFrame(_io__raw_inner, self, self._root)
@@ -305,7 +305,8 @@ class DiagHdlcFrame(KaitaiStruct):
 
         def _read(self):
             self.reserved_01 = self._io.read_u1()
-            self.num_args = self._io.read_u2le()
+            self.num_args = self._io.read_u1()
+            self.drop_count = self._io.read_u1()
             self.format_marker = self._io.read_u1()
             self.timestamp = self._io.read_u4le()
             self.descriptor_tail = self._io.read_bytes(3)

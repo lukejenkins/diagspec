@@ -9,11 +9,19 @@
 # IF YOU READ ONE FRAMING DIAGRAM, READ THIS ONE. 0x98 is the wrapper
 # that silently reduces a naive parser to 0% coverage.
 #
-#   +------+----------+-----+---------+--------------------------------+
-#   | 0x98 | radio_id | pad | tx_mask | complete inner DIAG frame      |
-#   |  1   |    1     |  2  |    4    | opcode + body, NO CRC          |
-#   +------+----------+-----+---------+--------------------------------+
-#   0      1          2     4         8
+#   +------+---------+-----+------------+-----------------------------+
+#   | 0x98 | version | pad | wrapper_id | complete inner DIAG frame   |
+#   |  1   |    1    |  2  |     4      | opcode + body, NO CRC       |
+#   +------+---------+-----+------------+-----------------------------+
+#   0      1         2     4            8
+#
+# FIELD NAMES: earlier versions of this spec called these `radio_id`
+# (byte 1) and `tx_mask` (the u32). Measured over CRC-valid frames, byte 1
+# is `1` in every frame on SDX72 (2,250,129 frames), SDX55 (6,516) and
+# SDX24 (3,891), so it reads as a version. The u32 is the field that
+# varies (0 / 1 / 2 / 0xFFFFFFFF);
+# several codes arrive under both 1 and 2, which looks like one copy per
+# subscription. Split a wrapped stream by `wrapper_id`, not by `version`.
 #
 # THE FAILURE MODE
 # ----------------
@@ -32,8 +40,8 @@
 # 0x10, in the SAME capture.
 #
 # The mechanism explains the split: when the kernel diag driver hands a
-# record to a per-RAT subsystem demuxer, that demuxer wraps it with a
-# radio_id and a tx_mask identifying the producing radio. So the framing
+# record to a per-RAT subsystem demuxer, that demuxer wraps it in this
+# 8-byte header. So the framing
 # is a property of the ROUTING PATH, not of the silicon generation. Any
 # reader must handle both unconditionally; sniffing the chipset and
 # picking one is a bug.
@@ -63,14 +71,20 @@ meta:
 seq:
   - id: opcode
     contents: [0x98]
-  - id: radio_id
-    doc: Identifies which radio / subsystem produced the inner frame.
+  - id: version
+    doc: |
+      Header version. `1` in every CRC-valid frame measured on SDX24,
+      SDX55 and SDX72. Formerly named `radio_id`.
     type: u1
   - id: pad
     doc: Observed zero.
     size: 2
-  - id: tx_mask
-    doc: Transmit / route mask for the producing radio.
+  - id: wrapper_id
+    doc: |
+      The field that varies between wrapped streams: 0, 1, 2 and
+      0xFFFFFFFF observed. Several codes arrive under both 1 and 2 with
+      the same sizes, which looks like one copy per subscription.
+      Split a wrapped stream by this value. Formerly named `tx_mask`.
     type: u4
   - id: inner
     doc: |

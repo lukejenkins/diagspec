@@ -501,6 +501,13 @@ public:
         int32_t sfn();
 
     private:
+        bool f_subframe;
+        int32_t m_subframe;
+
+    public:
+        int32_t subframe();
+
+    private:
         bool f_sfn_stamped;
         bool m_sfn_stamped;
 

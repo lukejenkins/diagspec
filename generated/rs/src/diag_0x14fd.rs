@@ -21,6 +21,8 @@ pub enum Diag0x14fdBody {
     V08(V08),
     #[deku(id = "3")]
     V03(V03),
+    #[deku(id = "1")]
+    V01(V01),
     #[deku(id = "10")]
     V0a(V0a),
     #[deku(id_pat = "_", writer = "match self { Self::UnknownVersion(v) => deku::DekuWriter::to_writer(v, deku::writer, ()), _ => Ok(()) }")]
@@ -32,6 +34,7 @@ impl crate::rt::Dump for Diag0x14fdBody {
         match self {
             Diag0x14fdBody::V08(v) => crate::rt::Dump::dump(v, o),
             Diag0x14fdBody::V03(v) => crate::rt::Dump::dump(v, o),
+            Diag0x14fdBody::V01(v) => crate::rt::Dump::dump(v, o),
             Diag0x14fdBody::V0a(v) => crate::rt::Dump::dump(v, o),
             Diag0x14fdBody::UnknownVersion(v) => crate::rt::Dump::dump(v, o),
         }
@@ -378,6 +381,70 @@ impl crate::rt::Dump for V03 {
         crate::rt::Dump::dump(&self.aux_time, o);
         o.push_str(",\"raw_184\":");
         crate::rt::Dump::dump(&self.raw_184, o);
+        o.push_str(",\"trailing\":");
+        crate::rt::Dump::dump(&self.trailing, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V01 {
+    pub head: CellHead,
+    #[deku(count = "usize::try_from(4_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub raw_38: Vec<u8>,
+    #[deku(count = "usize::try_from(40_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub raw_42: Vec<u8>,
+    #[deku(count = "usize::try_from(2_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub raw_82: Vec<u8>,
+    pub cell_pos: CellPos,
+    #[deku(count = "usize::try_from(48_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub raw_104: Vec<u8>,
+    #[deku(endian = "little")]
+    pub aux1_lat_raw: i32,
+    #[deku(endian = "little")]
+    pub aux2_lat_raw: i32,
+    #[deku(endian = "little")]
+    pub aux1_lon_raw: i32,
+    #[deku(endian = "little")]
+    pub aux2_lon_raw: i32,
+    #[deku(count = "usize::try_from(6_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub raw_168: Vec<u8>,
+    pub aux_time: AuxTime,
+    #[deku(count = "usize::try_from(13_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub raw_181: Vec<u8>,
+    #[deku(read_all)]
+    pub trailing: Vec<u8>,
+}
+
+impl crate::rt::Dump for V01 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"head\":");
+        crate::rt::Dump::dump(&self.head, o);
+        o.push_str(",\"raw_38\":");
+        crate::rt::Dump::dump(&self.raw_38, o);
+        o.push_str(",\"raw_42\":");
+        crate::rt::Dump::dump(&self.raw_42, o);
+        o.push_str(",\"raw_82\":");
+        crate::rt::Dump::dump(&self.raw_82, o);
+        o.push_str(",\"cell_pos\":");
+        crate::rt::Dump::dump(&self.cell_pos, o);
+        o.push_str(",\"raw_104\":");
+        crate::rt::Dump::dump(&self.raw_104, o);
+        o.push_str(",\"aux1_lat_raw\":");
+        crate::rt::Dump::dump(&self.aux1_lat_raw, o);
+        o.push_str(",\"aux2_lat_raw\":");
+        crate::rt::Dump::dump(&self.aux2_lat_raw, o);
+        o.push_str(",\"aux1_lon_raw\":");
+        crate::rt::Dump::dump(&self.aux1_lon_raw, o);
+        o.push_str(",\"aux2_lon_raw\":");
+        crate::rt::Dump::dump(&self.aux2_lon_raw, o);
+        o.push_str(",\"raw_168\":");
+        crate::rt::Dump::dump(&self.raw_168, o);
+        o.push_str(",\"aux_time\":");
+        crate::rt::Dump::dump(&self.aux_time, o);
+        o.push_str(",\"raw_181\":");
+        crate::rt::Dump::dump(&self.raw_181, o);
         o.push_str(",\"trailing\":");
         crate::rt::Dump::dump(&self.trailing, o);
         o.push('}');

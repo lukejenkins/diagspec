@@ -74,7 +74,7 @@ void diag_0xb192_t::subpacket_t::_read() {
     n_body = true;
     if ((sp_size() >= 4)) {
         n_body = false;
-        switch (((((sp_id() == 26) && (sp_ver() == 1))) ? (6657) : (((((sp_id() == 27) && (sp_ver() == 2))) ? (6914) : (sp_id()))))) {
+        switch (((((sp_id() == 26) && (sp_ver() == 1))) ? (6657) : (((((sp_id() == 27) && (sp_ver() == 2))) ? (6914) : (((((sp_id() == 27) && (sp_ver() == 1))) ? (6913) : (sp_id()))))))) {
         case 6657: {
             m__raw_body = m__io->read_bytes((sp_size() - 4));
             m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
@@ -85,6 +85,12 @@ void diag_0xb192_t::subpacket_t::_read() {
             m__raw_body = m__io->read_bytes((sp_size() - 4));
             m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
             m_body = std::unique_ptr<diag_0xb192_t::request_modern_t>(new diag_0xb192_t::request_modern_t(sp_size(), m__io__raw_body.get(), this, m__root));
+            break;
+        }
+        case 6913: {
+            m__raw_body = m__io->read_bytes((sp_size() - 4));
+            m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
+            m_body = std::unique_ptr<diag_0xb192_t::response_v1_t>(new diag_0xb192_t::response_v1_t(sp_size(), m__io__raw_body.get(), this, m__root));
             break;
         }
         case 6914: {
@@ -110,6 +116,45 @@ void diag_0xb192_t::subpacket_t::_read() {
 }
 
 diag_0xb192_t::subpacket_t::~subpacket_t() {
+}
+
+diag_0xb192_t::response_v1_t::response_v1_t(uint16_t p_sp_size, kaitai::kstream* p__io, diag_0xb192_t::subpacket_t* p__parent, diag_0xb192_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    m_sp_size = p_sp_size;
+    f_cells_fit = false;
+    f_n_cells = false;
+    _read();
+}
+
+void diag_0xb192_t::response_v1_t::_read() {
+    m_earfcn = m__io->read_u2le();
+    m_num_cells = m__io->read_u2le();
+    m_cells = std::unique_ptr<std::vector<std::unique_ptr<diag_0xb192_t::packed_cell_t>>>(new std::vector<std::unique_ptr<diag_0xb192_t::packed_cell_t>>());
+    const int l_cells = n_cells();
+    for (int i = 0; i < l_cells; i++) {
+        m_cells->push_back(std::unique_ptr<diag_0xb192_t::packed_cell_t>(new diag_0xb192_t::packed_cell_t(m__io, this, m__root)));
+    }
+    m_trailing = m__io->read_bytes_full();
+}
+
+diag_0xb192_t::response_v1_t::~response_v1_t() {
+}
+
+int32_t diag_0xb192_t::response_v1_t::cells_fit() {
+    if (f_cells_fit)
+        return m_cells_fit;
+    f_cells_fit = true;
+    m_cells_fit = (((sp_size() >= 8)) ? (((sp_size() - 8) / 40)) : (0));
+    return m_cells_fit;
+}
+
+int32_t diag_0xb192_t::response_v1_t::n_cells() {
+    if (f_n_cells)
+        return m_n_cells;
+    f_n_cells = true;
+    m_n_cells = (((num_cells() < cells_fit())) ? (num_cells()) : (cells_fit()));
+    return m_n_cells;
 }
 
 diag_0xb192_t::response_v2_t::response_v2_t(uint16_t p_sp_size, kaitai::kstream* p__io, diag_0xb192_t::subpacket_t* p__parent, diag_0xb192_t* p__root) : kaitai::kstruct(p__io) {
@@ -198,6 +243,38 @@ int32_t diag_0xb192_t::response_modern_t::n_cells() {
     f_n_cells = true;
     m_n_cells = (((num_cells() < cells_fit())) ? (num_cells()) : (cells_fit()));
     return m_n_cells;
+}
+
+diag_0xb192_t::packed_cell_t::packed_cell_t(kaitai::kstream* p__io, diag_0xb192_t::response_v1_t* p__parent, diag_0xb192_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    f_pci = false;
+    _read();
+}
+
+void diag_0xb192_t::packed_cell_t::_read() {
+    m_pci_raw = m__io->read_u4le();
+    m_word_4 = m__io->read_u4le();
+    m_word_8 = m__io->read_u4le();
+    m_word_12 = m__io->read_u4le();
+    m_word_16 = m__io->read_u4le();
+    m_reserved0 = m__io->read_u4le();
+    m_aux0 = m__io->read_u2le();
+    m_aux1 = m__io->read_u2le();
+    m_timing0 = m__io->read_u4le();
+    m_timing1 = m__io->read_u4le();
+    m_reserved1 = m__io->read_u4le();
+}
+
+diag_0xb192_t::packed_cell_t::~packed_cell_t() {
+}
+
+int32_t diag_0xb192_t::packed_cell_t::pci() {
+    if (f_pci)
+        return m_pci;
+    f_pci = true;
+    m_pci = (pci_raw() & 511);
+    return m_pci;
 }
 
 diag_0xb192_t::response_cell_t::response_cell_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent, diag_0xb192_t* p__root) : kaitai::kstruct(p__io) {

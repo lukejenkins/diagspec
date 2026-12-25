@@ -37,17 +37,17 @@ diag_0x158c_t::v01_t::v01_t(kaitai::kstream* p__io, diag_0x158c_t* p__parent, di
 void diag_0x158c_t::v01_t::_read() {
     m_sub_version = m__io->read_u1();
     m_reserved0 = m__io->read_bytes(3);
-    m_seq_num = m__io->read_u1();
-    m_reserved1 = m__io->read_bytes(3);
-    m_metric_a = m__io->read_s4le();
-    m_metric_b = m__io->read_s4le();
-    m_metric_c = m__io->read_u4le();
-    m_metric_d = m__io->read_u4le();
-    m_reserved2 = m__io->read_bytes(16);
-    m_flags = m__io->read_u1();
-    m_reserved3a = m__io->read_bytes(3);
-    m_aux_b45_raw = m__io->read_u1();
-    m_reserved3b = m__io->read_bytes(3);
+    m_adc_channel = m__io->read_u4le();
+    m_physical = m__io->read_s4le();
+    m_percent = m__io->read_s4le();
+    m_microvolts = m__io->read_u4le();
+    m_adc_code = m__io->read_u4le();
+    m_ref_gnd_code = m__io->read_u4le();
+    m_ref_vdd_code = m__io->read_u4le();
+    m_ref_625mv_code = m__io->read_u4le();
+    m_ref_1250mv_code = m__io->read_u4le();
+    m_flags = m__io->read_u4le();
+    m_cal_present = m__io->read_u4le();
 }
 
 diag_0x158c_t::v01_t::~v01_t() {

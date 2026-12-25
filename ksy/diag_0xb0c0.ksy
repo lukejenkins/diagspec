@@ -18,8 +18,8 @@
 #
 #   version(s)        type        header  pci    earfcn  sfn_subfn  ct   sib_mask  msg_length  PDU
 #   0x14 (20)         v20         19 B    u2@4   u4@6    u2@10      @12  u4@13     u2@17       @19
-#   0x02              narrow      13 B    u2@4   u2@6    u2@8       @10  -         u2@11       @13
-#   0x07              narrow_rb   17 B    u2@4   u2@6    u2@8       @10  u4@11     u2@15       @17
+#   0x01 0x02         narrow      13 B    u2@4   u2@6    u2@8       @10  -         u2@11       @13
+#   0x06 0x07         narrow_rb   17 B    u2@4   u2@6    u2@8       @10  u4@11     u2@15       @17
 #   0x09 0x0c 0x0d
 #   0x0e 0x0f         wide        19 B    u2@4   u4@6    u2@10      @12  u4@13     u2@17       @19
 #   0x18 (24)         wide_rb     19 B    u2@4   u4@6    u2@10      @12  u4@13     u2@17       @19
@@ -70,6 +70,11 @@
 # scheduler, never in lte_rrc, and the co-temporal 0x60 events carry the
 # 10-bit SFN, never this word or a 12-bit extension.
 #
+# Reviewed against diaggrok v44: no layout change since v41. v42 adds
+# record fields decoded from the PDU (SIB10 / SIB11); v43 names v0x0c channels
+# 12..15 and v44 names v0x02 channel 7 (UL-CCCH). All of it is enrichment.
+# Reviewed against diaggrok v41: v41 adds wire version 0x01 on the
+# narrow type (layout identical to v2; its channel enum is enrichment).
 # Reviewed against diaggrok v38. v37 changed only
 # the v9 / v13 channel-name maps, which are enrichment (enrichment_tables),
 # so no layout changed; v38 is the sfn_subfn_raw exposure above.
@@ -86,7 +91,9 @@ seq:
       switch-on: version
       cases:
         0x14: v20
+        0x01: narrow
         0x02: narrow
+        0x06: narrow_rb
         0x07: narrow_rb
         0x09: wide
         0x0c: wide
@@ -136,9 +143,11 @@ types:
       subfn:
         value: 'sfn_subfn & 15'
 
-  # v0x02 (MDM9600 MC7700): the narrow header, u16 earfcn, NO sib_mask - the
+  # v0x02 (MDM9600 MC7700 / MC7750): the narrow header, u16 earfcn, NO sib_mask - the
   # msg_length follows channel_type directly (corpus: msg_length == remaining
   # on every v2 record; diaggrok's probe never fired on one).
+  # v0x01 (MDM9600 Pantech UML290) is the same layout: len - 13 ==
+  # msg_length on 154/154 records; (pci, earfcn, sfn) == F3 lte_rrc_sib.c 42/42.
   narrow:
     seq:
       - id: rrc_release    # [1]
@@ -153,7 +162,7 @@ types:
         type: u2
       - id: sfn_subfn      # [8:10] u16
         type: u2
-      - id: channel_type   # [10] u8 - v2 enum {2: BCCH-DL-SCH, 4: PCCH}
+      - id: channel_type   # [10] u8 - per-version enum (diaggrok enrichment)
         type: u1
       - id: msg_length     # [11:13] u16
         type: u2
@@ -173,6 +182,10 @@ types:
 
   # v0x07 (MDM9625 Foxconn T77W595): the narrow header WITH the sib_mask
   # (93/93 + 84/84 corpus records: len - 17 == msg_length).
+  # v0x06 (MDM9x15 Sierra EM7305) is the same layout:
+  # a reporter-run identity-free census (diaggrok.census, 504 records) fit
+  # len - 17 == u16@15 on 504/504 and the 13 B narrow shape on 0/504; the
+  # bytes @12-14 (sib_mask's upper three) are constant, @11 varies.
   narrow_rb:
     seq:
       - id: rrc_release    # [1]
@@ -379,3 +392,20 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x01: {f3: bound, verdict: ground, fixtures: 2}
+  0x02: {f3: bound, verdict: ground, fixtures: 3}
+  0x06: {f3: bound, verdict: ground, fixtures: 2}
+  0x07: {f3: bound, verdict: ground, fixtures: 8}
+  0x09: {f3: bound, verdict: ground, fixtures: 1}
+  0x0c: {f3: bound, verdict: ground, fixtures: 1}
+  0x0d: {f3: bound, verdict: ground, fixtures: 1}
+  0x0e: {f3: bound, verdict: ground, fixtures: 1}
+  0x0f: {f3: bound, verdict: ground, fixtures: 2}
+  0x14: {f3: bound, verdict: ground, fixtures: 8}
+  0x18: {f3: bound, verdict: ground, fixtures: 5}
+  0x1a: {f3: bound, verdict: ground, fixtures: 1}
+  0x1b: {f3: bound, verdict: ground, fixtures: 7}
+  0x1e: {f3: bound, verdict: ground, fixtures: 5}

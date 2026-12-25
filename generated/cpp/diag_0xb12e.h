@@ -20,8 +20,10 @@ class diag_0xb12e_t : public kaitai::kstruct {
 
 public:
     class v02_v65_t;
+    class v03_t;
     class v79_v8e_t;
     class hypothesis_t;
+    class hypothesis_v03_t;
     class unknown_version_t;
 
     diag_0xb12e_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = nullptr, diag_0xb12e_t* p__root = nullptr);
@@ -64,6 +66,45 @@ public:
         uint8_t hdr_unk_a() const { return m_hdr_unk_a; }
         std::string hdr_gap_b_raw() const { return m_hdr_gap_b_raw; }
         std::vector<std::unique_ptr<diag_0xb12e_t::hypothesis_t>>* hypotheses() const { return m_hypotheses.get(); }
+        uint8_t trailer_unk() const { return m_trailer_unk; }
+        std::string tail_raw() const { return m_tail_raw; }
+        std::string trailing() const { return m_trailing; }
+        diag_0xb12e_t* _root() const { return m__root; }
+        diag_0xb12e_t* _parent() const { return m__parent; }
+    };
+
+    class v03_t : public kaitai::kstruct {
+
+    public:
+
+        v03_t(kaitai::kstream* p__io, diag_0xb12e_t* p__parent = nullptr, diag_0xb12e_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v03_t();
+
+    private:
+        uint16_t m_pci_word;
+        std::string m_hdr_gap_a_raw;
+        int16_t m_freq_offset;
+        uint8_t m_hdr_unk_a;
+        std::string m_hdr_gap_b_raw;
+        std::unique_ptr<std::vector<std::unique_ptr<diag_0xb12e_t::hypothesis_v03_t>>> m_hypotheses;
+        uint8_t m_trailer_unk;
+        std::string m_tail_raw;
+        std::string m_trailing;
+        diag_0xb12e_t* m__root;
+        diag_0xb12e_t* m__parent;
+
+    public:
+        uint16_t pci_word() const { return m_pci_word; }
+        std::string hdr_gap_a_raw() const { return m_hdr_gap_a_raw; }
+        int16_t freq_offset() const { return m_freq_offset; }
+        uint8_t hdr_unk_a() const { return m_hdr_unk_a; }
+        std::string hdr_gap_b_raw() const { return m_hdr_gap_b_raw; }
+        std::vector<std::unique_ptr<diag_0xb12e_t::hypothesis_v03_t>>* hypotheses() const { return m_hypotheses.get(); }
         uint8_t trailer_unk() const { return m_trailer_unk; }
         std::string tail_raw() const { return m_tail_raw; }
         std::string trailing() const { return m_trailing; }
@@ -137,6 +178,43 @@ public:
         uint8_t pad() const { return m_pad; }
         diag_0xb12e_t* _root() const { return m__root; }
         kaitai::kstruct* _parent() const { return m__parent; }
+    };
+
+    class hypothesis_v03_t : public kaitai::kstruct {
+
+    public:
+
+        hypothesis_v03_t(kaitai::kstream* p__io, diag_0xb12e_t::v03_t* p__parent = nullptr, diag_0xb12e_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~hypothesis_v03_t();
+
+    private:
+        uint8_t m_idx_raw;
+        uint16_t m_metric;
+        uint8_t m_pad;
+        uint16_t m_metric_b;
+        uint8_t m_aux_a;
+        uint8_t m_pad_b;
+        uint8_t m_aux_b;
+        std::string m_pad_c;
+        diag_0xb12e_t* m__root;
+        diag_0xb12e_t::v03_t* m__parent;
+
+    public:
+        uint8_t idx_raw() const { return m_idx_raw; }
+        uint16_t metric() const { return m_metric; }
+        uint8_t pad() const { return m_pad; }
+        uint16_t metric_b() const { return m_metric_b; }
+        uint8_t aux_a() const { return m_aux_a; }
+        uint8_t pad_b() const { return m_pad_b; }
+        uint8_t aux_b() const { return m_aux_b; }
+        std::string pad_c() const { return m_pad_c; }
+        diag_0xb12e_t* _root() const { return m__root; }
+        diag_0xb12e_t::v03_t* _parent() const { return m__parent; }
     };
 
     class unknown_version_t : public kaitai::kstruct {

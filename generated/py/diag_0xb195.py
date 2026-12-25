@@ -57,7 +57,7 @@ class Diag0xb195(KaitaiStruct):
             self.sp_ver = self._io.read_u1()
             self.sp_size = self._io.read_u2le()
             if (self.sp_size >= 4):
-                _on = (7682 if ((self.sp_id == 30) and (self.sp_ver == 2)) else (7939 if ((self.sp_id == 31) and (self.sp_ver == 3)) else self.sp_id))
+                _on = (7682 if ((self.sp_id == 30) and ((self.sp_ver == 1) or (self.sp_ver == 2))) else (7939 if ((self.sp_id == 31) and ((self.sp_ver == 2) or (self.sp_ver == 3))) else (7937 if ((self.sp_id == 31) and (self.sp_ver == 1)) else self.sp_id)))
                 if _on == 7682:
                     self._raw_body = self._io.read_bytes((self.sp_size - 4))
                     _io__raw_body = KaitaiStream(BytesIO(self._raw_body))
@@ -66,6 +66,10 @@ class Diag0xb195(KaitaiStruct):
                     self._raw_body = self._io.read_bytes((self.sp_size - 4))
                     _io__raw_body = KaitaiStream(BytesIO(self._raw_body))
                     self.body = Diag0xb195.RequestHdr12(self.sp_size, _io__raw_body, self, self._root)
+                elif _on == 7937:
+                    self._raw_body = self._io.read_bytes((self.sp_size - 4))
+                    _io__raw_body = KaitaiStream(BytesIO(self._raw_body))
+                    self.body = Diag0xb195.ResponseHdr4Packed(self.sp_size, _io__raw_body, self, self._root)
                 elif _on == 7939:
                     self._raw_body = self._io.read_bytes((self.sp_size - 4))
                     _io__raw_body = KaitaiStream(BytesIO(self._raw_body))
@@ -147,6 +151,51 @@ class Diag0xb195(KaitaiStruct):
             return getattr(self, '_m_pci_flags', None)
 
 
+    class ResponseHdr4Packed(KaitaiStruct):
+
+        def __init__(self, sp_size, _io, _parent=None, _root=None):
+            super(Diag0xb195.ResponseHdr4Packed, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self.sp_size = sp_size
+            self._read()
+
+        def _read(self):
+            self.earfcn = self._io.read_u2le()
+            self.num_cells_word = self._io.read_u2le()
+            self.cells = []
+            for i in range(self.num_cells):
+                self.cells.append(Diag0xb195.PackedCell(self._io, self, self._root))
+            self.trailing = self._io.read_bytes_full()
+
+        @property
+        def cells_claimed(self):
+            if hasattr(self, '_m_cells_claimed'):
+                return self._m_cells_claimed
+
+            self._m_cells_claimed = (self.num_cells_word & 31)
+
+            return getattr(self, '_m_cells_claimed', None)
+
+        @property
+        def cells_fit(self):
+            if hasattr(self, '_m_cells_fit'):
+                return self._m_cells_fit
+
+            self._m_cells_fit = (((self.sp_size - 8) // 40) if (self.sp_size >= 8) else 0)
+
+            return getattr(self, '_m_cells_fit', None)
+
+        @property
+        def num_cells(self):
+            if hasattr(self, '_m_num_cells'):
+                return self._m_num_cells
+
+            self._m_num_cells = (self.cells_claimed if (self.cells_claimed < self.cells_fit) else self.cells_fit)
+
+            return getattr(self, '_m_num_cells', None)
+
+
     class ResponseHdr4(KaitaiStruct):
 
         def __init__(self, sp_size, _io, _parent=None, _root=None):
@@ -169,7 +218,7 @@ class Diag0xb195(KaitaiStruct):
             if hasattr(self, '_m_cells_claimed'):
                 return self._m_cells_claimed
 
-            self._m_cells_claimed = (self.num_cells_word & 127)
+            self._m_cells_claimed = (self.num_cells_word & 31)
 
             return getattr(self, '_m_cells_claimed', None)
 
@@ -245,6 +294,46 @@ class Diag0xb195(KaitaiStruct):
             self._m_num_cells = (self.cells_claimed if (self.cells_claimed < self.cells_fit) else self.cells_fit)
 
             return getattr(self, '_m_num_cells', None)
+
+
+    class PackedCell(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb195.PackedCell, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.pci_raw = self._io.read_u4le()
+            self.word_4 = self._io.read_u4le()
+            self.word_8 = self._io.read_u4le()
+            self.word_12 = self._io.read_u4le()
+            self.word_16 = self._io.read_u4le()
+            self.reserved0 = self._io.read_u4le()
+            self.aux0 = self._io.read_u2le()
+            self.aux1 = self._io.read_u2le()
+            self.timing0 = self._io.read_u4le()
+            self.timing1 = self._io.read_u4le()
+            self.reserved1 = self._io.read_u4le()
+
+        @property
+        def pci(self):
+            if hasattr(self, '_m_pci'):
+                return self._m_pci
+
+            self._m_pci = (self.pci_raw & 511)
+
+            return getattr(self, '_m_pci', None)
+
+        @property
+        def pci_flags(self):
+            if hasattr(self, '_m_pci_flags'):
+                return self._m_pci_flags
+
+            self._m_pci_flags = (self.pci_raw >> 9)
+
+            return getattr(self, '_m_pci_flags', None)
 
 
     class ResponseCell(KaitaiStruct):

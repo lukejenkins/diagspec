@@ -65,14 +65,23 @@ seq:
   - id: opcode
     contents: [0x92]
   - id: reserved_01
-    doc: Observed 0x00 on every chipset measured - universal.
+    doc: |
+      Timestamp type. 0x00 on MDM9207 and MDM9230, 0x02 on MDM9x15
+      (EM7355). Not asserted.
     type: u1
   - id: num_args
     doc: |
       Drives the hard length invariant body_len == 24 + 4*num_args, which
       holds on 100% of frames across all three validated sets. The reference
       decoder REJECTS a frame that violates it rather than mis-parse a stray.
-    type: u2
+    type: u1
+  - id: drop_count
+    doc: |
+      Messages lost since the previous one, saturating at 255. Not the
+      high byte of num_args: with this byte non-zero the length still equals
+      24 + 4*num_args, on every such frame measured (EM7355), and those frames
+      follow a gap in the clock.
+    type: u1
   - id: format_marker
     doc: |
       QSR terse format/version marker. CHIPSET-SPECIFIC, not universal:

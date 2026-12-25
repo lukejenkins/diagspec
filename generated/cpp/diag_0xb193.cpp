@@ -42,6 +42,12 @@ void diag_0xb193_t::v01_t::_read() {
     m_subpacket_version = m__io->read_u1();
     m_subpacket_size = m__io->read_u2le();
     switch (subpacket_version()) {
+    case 2: {
+        m__raw_body = m__io->read_bytes(body_size());
+        m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
+        m_body = std::unique_ptr<diag_0xb193_t::serving_v2_t>(new diag_0xb193_t::serving_v2_t(m__io__raw_body.get(), this, m__root));
+        break;
+    }
     case 3: {
         m__raw_body = m__io->read_bytes(body_size());
         m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
@@ -108,6 +114,12 @@ void diag_0xb193_t::v01_t::_read() {
         m_body = std::unique_ptr<diag_0xb193_t::v50_t>(new diag_0xb193_t::v50_t(m__io__raw_body.get(), this, m__root));
         break;
     }
+    case 57: {
+        m__raw_body = m__io->read_bytes(body_size());
+        m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
+        m_body = std::unique_ptr<diag_0xb193_t::v50_t>(new diag_0xb193_t::v50_t(m__io__raw_body.get(), this, m__root));
+        break;
+    }
     case 59: {
         m__raw_body = m__io->read_bytes(body_size());
         m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
@@ -158,6 +170,25 @@ void diag_0xb193_t::unknown_version_t::_read() {
 }
 
 diag_0xb193_t::unknown_version_t::~unknown_version_t() {
+}
+
+diag_0xb193_t::serving_v2_t::serving_v2_t(kaitai::kstream* p__io, diag_0xb193_t::v01_t* p__parent, diag_0xb193_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0xb193_t::serving_v2_t::_read() {
+    m_earfcn = m__io->read_u2le();
+    m_pci = m__io->read_u2le();
+    m_word_4 = m__io->read_bytes(12);
+    m_rsrp_word = m__io->read_u4le();
+    m_rsrq_word = m__io->read_u4le();
+    m_rssi_word = m__io->read_u4le();
+    m_tail = m__io->read_bytes_full();
+}
+
+diag_0xb193_t::serving_v2_t::~serving_v2_t() {
 }
 
 diag_0xb193_t::serving_v3_t::serving_v3_t(kaitai::kstream* p__io, diag_0xb193_t::v01_t* p__parent, diag_0xb193_t* p__root) : kaitai::kstruct(p__io) {

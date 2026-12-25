@@ -18,6 +18,7 @@ class diag_0xb823_t;
 class diag_0xb823_t : public kaitai::kstruct {
 
 public:
+    class v00_t;
     class v04_t;
     class v02_v03_t;
     class unknown_version_t;
@@ -29,6 +30,55 @@ private:
 
 public:
     ~diag_0xb823_t();
+
+    class v00_t : public kaitai::kstruct {
+
+    public:
+
+        v00_t(kaitai::kstream* p__io, diag_0xb823_t* p__parent = nullptr, diag_0xb823_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v00_t();
+
+    private:
+        uint8_t m_version_hi;
+        uint16_t m_version_major;
+        uint16_t m_pci;
+        uint64_t m_cell_id_merged;
+        uint32_t m_nr_arfcn;
+        uint32_t m_nr_arfcn_2;
+        uint16_t m_dl_bandwidth;
+        uint16_t m_ul_bandwidth;
+        uint32_t m_nci;
+        uint32_t m_word_22;
+        std::string m_tail_0_5_raw;
+        uint32_t m_tac;
+        uint16_t m_nr_band;
+        std::string m_trailing;
+        diag_0xb823_t* m__root;
+        diag_0xb823_t* m__parent;
+
+    public:
+        uint8_t version_hi() const { return m_version_hi; }
+        uint16_t version_major() const { return m_version_major; }
+        uint16_t pci() const { return m_pci; }
+        uint64_t cell_id_merged() const { return m_cell_id_merged; }
+        uint32_t nr_arfcn() const { return m_nr_arfcn; }
+        uint32_t nr_arfcn_2() const { return m_nr_arfcn_2; }
+        uint16_t dl_bandwidth() const { return m_dl_bandwidth; }
+        uint16_t ul_bandwidth() const { return m_ul_bandwidth; }
+        uint32_t nci() const { return m_nci; }
+        uint32_t word_22() const { return m_word_22; }
+        std::string tail_0_5_raw() const { return m_tail_0_5_raw; }
+        uint32_t tac() const { return m_tac; }
+        uint16_t nr_band() const { return m_nr_band; }
+        std::string trailing() const { return m_trailing; }
+        diag_0xb823_t* _root() const { return m__root; }
+        diag_0xb823_t* _parent() const { return m__parent; }
+    };
 
     class v04_t : public kaitai::kstruct {
 

@@ -109,3 +109,35 @@ def test_every_spec_carries_title_license_and_copyright(path):
     meta = yaml.safe_load(text)["meta"]
     assert isinstance(meta.get("title"), str) and meta["title"].strip(), path.name
     assert meta.get("license") == "Apache-2.0", path.name
+
+
+#: The `-version-status` fields whose values are words a reader looks up.
+STATUS_WORD_FIELDS = ("f3", "f3_scope", "verdict")
+
+
+def _version_status_section() -> str:
+    doc = PROFILE_DOC.read_text()
+    start = doc.index("### Version status")
+    end = doc.find("\n## ", start)
+    return doc[start:end if end != -1 else len(doc)]
+
+
+def status_words(specs) -> set[str]:
+    """Every key, and every value of a word field, used in the specs' status blocks."""
+    words: set[str] = set()
+    for path in specs:
+        block = yaml.safe_load(path.read_text()).get(prof.VERSION_STATUS_KEY) or {}
+        for entry in block.values():
+            words.update(entry)
+            words.update(str(entry[k]) for k in STATUS_WORD_FIELDS if k in entry)
+    return words
+
+
+def test_every_version_status_word_is_documented():
+    """A status block may only use keys and values docs/ksy-profile.md defines:
+    the block points readers there, and the census can grow a new verdict word."""
+    section = _version_status_section()
+    words = status_words(ALL_SPECS)
+    assert {"f3", "verdict", "fixtures"} <= words  # the scan found the blocks
+    missing = sorted(w for w in words if f"`{w}`" not in section)
+    assert not missing, f"status words with no definition in Version status: {missing}"

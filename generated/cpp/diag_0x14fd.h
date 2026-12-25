@@ -26,6 +26,7 @@ public:
     class aux_time_t;
     class v08_t;
     class v03_t;
+    class v01_t;
     class v0a_t;
     class unknown_version_t;
 
@@ -320,6 +321,55 @@ public:
         std::string raw_173() const { return m_raw_173; }
         diag_0x14fd_t::aux_time_t* aux_time() const { return m_aux_time.get(); }
         std::string raw_184() const { return m_raw_184; }
+        std::string trailing() const { return m_trailing; }
+        diag_0x14fd_t* _root() const { return m__root; }
+        diag_0x14fd_t* _parent() const { return m__parent; }
+    };
+
+    class v01_t : public kaitai::kstruct {
+
+    public:
+
+        v01_t(kaitai::kstream* p__io, diag_0x14fd_t* p__parent = nullptr, diag_0x14fd_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v01_t();
+
+    private:
+        std::unique_ptr<diag_0x14fd_t::cell_head_t> m_head;
+        std::string m_raw_38;
+        std::string m_raw_42;
+        std::string m_raw_82;
+        std::unique_ptr<diag_0x14fd_t::cell_pos_t> m_cell_pos;
+        std::string m_raw_104;
+        int32_t m_aux1_lat_raw;
+        int32_t m_aux2_lat_raw;
+        int32_t m_aux1_lon_raw;
+        int32_t m_aux2_lon_raw;
+        std::string m_raw_168;
+        std::unique_ptr<diag_0x14fd_t::aux_time_t> m_aux_time;
+        std::string m_raw_181;
+        std::string m_trailing;
+        diag_0x14fd_t* m__root;
+        diag_0x14fd_t* m__parent;
+
+    public:
+        diag_0x14fd_t::cell_head_t* head() const { return m_head.get(); }
+        std::string raw_38() const { return m_raw_38; }
+        std::string raw_42() const { return m_raw_42; }
+        std::string raw_82() const { return m_raw_82; }
+        diag_0x14fd_t::cell_pos_t* cell_pos() const { return m_cell_pos.get(); }
+        std::string raw_104() const { return m_raw_104; }
+        int32_t aux1_lat_raw() const { return m_aux1_lat_raw; }
+        int32_t aux2_lat_raw() const { return m_aux2_lat_raw; }
+        int32_t aux1_lon_raw() const { return m_aux1_lon_raw; }
+        int32_t aux2_lon_raw() const { return m_aux2_lon_raw; }
+        std::string raw_168() const { return m_raw_168; }
+        diag_0x14fd_t::aux_time_t* aux_time() const { return m_aux_time.get(); }
+        std::string raw_181() const { return m_raw_181; }
         std::string trailing() const { return m_trailing; }
         diag_0x14fd_t* _root() const { return m__root; }
         diag_0x14fd_t* _parent() const { return m__parent; }

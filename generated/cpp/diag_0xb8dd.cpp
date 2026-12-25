@@ -22,6 +22,10 @@ void diag_0xb8dd_t::_read() {
         m_body = std::unique_ptr<diag_0xb8dd_t::v06_t>(new diag_0xb8dd_t::v06_t(m__io, this, m__root));
         break;
     }
+    case 11: {
+        m_body = std::unique_ptr<diag_0xb8dd_t::v0b_t>(new diag_0xb8dd_t::v0b_t(m__io, this, m__root));
+        break;
+    }
     default: {
         m_body = std::unique_ptr<diag_0xb8dd_t::unknown_version_t>(new diag_0xb8dd_t::unknown_version_t(m__io, this, m__root));
         break;
@@ -54,11 +58,26 @@ diag_0xb8dd_t::chain_v06_t::chain_v06_t(kaitai::kstream* p__io, diag_0xb8dd_t::v
 
 void diag_0xb8dd_t::chain_v06_t::_read() {
     m_ftl_snr = m__io->read_u4le();
-    m_w1 = m__io->read_u4le();
-    m_w2 = m__io->read_s4le();
+    m_ftl_snr_filt = m__io->read_u4le();
+    m_rsrp = m__io->read_s4le();
 }
 
 diag_0xb8dd_t::chain_v06_t::~chain_v06_t() {
+}
+
+diag_0xb8dd_t::chain_v0b_t::chain_v0b_t(kaitai::kstream* p__io, diag_0xb8dd_t::v0b_t* p__parent, diag_0xb8dd_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0xb8dd_t::chain_v0b_t::_read() {
+    m_ftl_snr = m__io->read_u4le();
+    m_ftl_snr_filt = m__io->read_s4le();
+    m_rsrp = m__io->read_s4le();
+}
+
+diag_0xb8dd_t::chain_v0b_t::~chain_v0b_t() {
 }
 
 diag_0xb8dd_t::v07_t::v07_t(kaitai::kstream* p__io, diag_0xb8dd_t* p__parent, diag_0xb8dd_t* p__root) : kaitai::kstruct(p__io) {
@@ -66,6 +85,7 @@ diag_0xb8dd_t::v07_t::v07_t(kaitai::kstream* p__io, diag_0xb8dd_t* p__parent, di
     m__root = p__root;
     f_sfn = false;
     f_sfn_word_hi6 = false;
+    f_pci = false;
     _read();
 }
 
@@ -133,11 +153,20 @@ int32_t diag_0xb8dd_t::v07_t::sfn_word_hi6() {
     return m_sfn_word_hi6;
 }
 
+int32_t diag_0xb8dd_t::v07_t::pci() {
+    if (f_pci)
+        return m_pci;
+    f_pci = true;
+    m_pci = (((hdr_word6() & 255) << 2) | (sfn_word() >> 14));
+    return m_pci;
+}
+
 diag_0xb8dd_t::v06_t::v06_t(kaitai::kstream* p__io, diag_0xb8dd_t* p__parent, diag_0xb8dd_t* p__root) : kaitai::kstruct(p__io) {
     m__parent = p__parent;
     m__root = p__root;
     f_sfn = false;
     f_sfn_word_hi6 = false;
+    f_pci = false;
     _read();
 }
 
@@ -198,6 +227,98 @@ int32_t diag_0xb8dd_t::v06_t::sfn_word_hi6() {
     f_sfn_word_hi6 = true;
     m_sfn_word_hi6 = (sfn_word() >> 10);
     return m_sfn_word_hi6;
+}
+
+int32_t diag_0xb8dd_t::v06_t::pci() {
+    if (f_pci)
+        return m_pci;
+    f_pci = true;
+    m_pci = (((hdr_word6() & 255) << 2) | (sfn_word() >> 14));
+    return m_pci;
+}
+
+diag_0xb8dd_t::v0b_t::v0b_t(kaitai::kstream* p__io, diag_0xb8dd_t* p__parent, diag_0xb8dd_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    f_sfn = false;
+    f_sfn_word_hi6 = false;
+    f_pci = false;
+    _read();
+}
+
+void diag_0xb8dd_t::v0b_t::_read() {
+    m_hdr_b1 = m__io->read_u1();
+    m_hdr_b2 = m__io->read_u1();
+    m_hdr_b3 = m__io->read_u1();
+    m_sfn_word = m__io->read_u2le();
+    m_hdr_word6 = m__io->read_u2le();
+    m_hdr_word8 = m__io->read_u4le();
+    m_hdr_word12 = m__io->read_u4le();
+    m_hdr_word16 = m__io->read_u4le();
+    m_hdr_word20 = m__io->read_u4le();
+    m_pairs_24 = std::unique_ptr<std::vector<std::unique_ptr<diag_0xb8dd_t::word_pair_t>>>(new std::vector<std::unique_ptr<diag_0xb8dd_t::word_pair_t>>());
+    const int l_pairs_24 = 4;
+    for (int i = 0; i < l_pairs_24; i++) {
+        m_pairs_24->push_back(std::unique_ptr<diag_0xb8dd_t::word_pair_t>(new diag_0xb8dd_t::word_pair_t(m__io, this, m__root)));
+    }
+    m_words_56 = std::unique_ptr<std::vector<uint32_t>>(new std::vector<uint32_t>());
+    const int l_words_56 = 4;
+    for (int i = 0; i < l_words_56; i++) {
+        m_words_56->push_back(m__io->read_u4le());
+    }
+    m_xo_freq_error_q45 = m__io->read_s4le();
+    m_word_76 = m__io->read_u4le();
+    m_chains = std::unique_ptr<std::vector<std::unique_ptr<diag_0xb8dd_t::chain_v0b_t>>>(new std::vector<std::unique_ptr<diag_0xb8dd_t::chain_v0b_t>>());
+    const int l_chains = 4;
+    for (int i = 0; i < l_chains; i++) {
+        m_chains->push_back(std::unique_ptr<diag_0xb8dd_t::chain_v0b_t>(new diag_0xb8dd_t::chain_v0b_t(m__io, this, m__root)));
+    }
+    m_rf_freq_khz = m__io->read_u4le();
+    m_rf_freq_khz_dup = m__io->read_u4le();
+    m_nr_arfcn = m__io->read_u4le();
+    m_word_140 = m__io->read_u4le();
+    m_raw_144 = m__io->read_bytes(60);
+    m_word_204 = m__io->read_u4le();
+    m_word_208 = m__io->read_u4le();
+    m_word_212 = m__io->read_u4le();
+    m_words_216 = std::unique_ptr<std::vector<int32_t>>(new std::vector<int32_t>());
+    const int l_words_216 = 11;
+    for (int i = 0; i < l_words_216; i++) {
+        m_words_216->push_back(m__io->read_s4le());
+    }
+    m_rx_blocks = std::unique_ptr<std::vector<std::string>>(new std::vector<std::string>());
+    const int l_rx_blocks = 4;
+    for (int i = 0; i < l_rx_blocks; i++) {
+        m_rx_blocks->push_back(m__io->read_bytes(96));
+    }
+    m_trailing = m__io->read_bytes_full();
+}
+
+diag_0xb8dd_t::v0b_t::~v0b_t() {
+}
+
+int32_t diag_0xb8dd_t::v0b_t::sfn() {
+    if (f_sfn)
+        return m_sfn;
+    f_sfn = true;
+    m_sfn = (sfn_word() & 1023);
+    return m_sfn;
+}
+
+int32_t diag_0xb8dd_t::v0b_t::sfn_word_hi6() {
+    if (f_sfn_word_hi6)
+        return m_sfn_word_hi6;
+    f_sfn_word_hi6 = true;
+    m_sfn_word_hi6 = (sfn_word() >> 10);
+    return m_sfn_word_hi6;
+}
+
+int32_t diag_0xb8dd_t::v0b_t::pci() {
+    if (f_pci)
+        return m_pci;
+    f_pci = true;
+    m_pci = (((hdr_word6() & 255) << 2) | (sfn_word() >> 14));
+    return m_pci;
 }
 
 diag_0xb8dd_t::unknown_version_t::unknown_version_t(kaitai::kstream* p__io, diag_0xb8dd_t* p__parent, diag_0xb8dd_t* p__root) : kaitai::kstruct(p__io) {

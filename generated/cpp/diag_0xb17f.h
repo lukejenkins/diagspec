@@ -21,6 +21,7 @@ public:
     class v05_t;
     class v04_t;
     class v03_t;
+    class v01_t;
     class unknown_version_t;
 
     diag_0xb17f_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = nullptr, diag_0xb17f_t* p__root = nullptr);
@@ -235,6 +236,57 @@ public:
         uint32_t rsrq_word() const { return m_rsrq_word; }
         uint32_t rssi_word() const { return m_rssi_word; }
         uint32_t srxlev_word() const { return m_srxlev_word; }
+        uint32_t aux_word_raw() const { return m_aux_word_raw; }
+        std::string trailing() const { return m_trailing; }
+        diag_0xb17f_t* _root() const { return m__root; }
+        diag_0xb17f_t* _parent() const { return m__parent; }
+    };
+
+    class v01_t : public kaitai::kstruct {
+
+    public:
+
+        v01_t(kaitai::kstream* p__io, diag_0xb17f_t* p__parent = nullptr, diag_0xb17f_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v01_t();
+
+    private:
+        bool f_pci;
+        int32_t m_pci;
+
+    public:
+        int32_t pci();
+
+    private:
+        bool f_serving_priority;
+        int32_t m_serving_priority;
+
+    public:
+        int32_t serving_priority();
+
+    private:
+        uint8_t m_aux_b1_raw;
+        uint16_t m_reserved_2;
+        uint16_t m_earfcn;
+        uint16_t m_pci_word;
+        uint32_t m_rsrp_word;
+        uint32_t m_rssi_word;
+        uint32_t m_aux_word_raw;
+        std::string m_trailing;
+        diag_0xb17f_t* m__root;
+        diag_0xb17f_t* m__parent;
+
+    public:
+        uint8_t aux_b1_raw() const { return m_aux_b1_raw; }
+        uint16_t reserved_2() const { return m_reserved_2; }
+        uint16_t earfcn() const { return m_earfcn; }
+        uint16_t pci_word() const { return m_pci_word; }
+        uint32_t rsrp_word() const { return m_rsrp_word; }
+        uint32_t rssi_word() const { return m_rssi_word; }
         uint32_t aux_word_raw() const { return m_aux_word_raw; }
         std::string trailing() const { return m_trailing; }
         diag_0xb17f_t* _root() const { return m__root; }

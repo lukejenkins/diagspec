@@ -130,6 +130,7 @@ types:
         type:
           switch-on: subpacket_version
           cases:
+            2: serving_v2
             3: serving_v3
             6: serving_v3
             18: serving_v18
@@ -141,6 +142,7 @@ types:
             48: v48
             50: v50
             56: v50
+            57: v50
             59: v59
             60: v60
             66: v66
@@ -154,6 +156,23 @@ types:
     doc: An outer version other than 0x01. Every byte kept, undecoded.
     seq:
       - id: raw
+        size-eos: true
+  serving_v2:
+    doc: v2 (MDM9600). The 4 B carrier header, serving cell inline, its own signal scales.
+    seq:
+      - id: earfcn          # sp[0:2] u16 on the wire
+        type: u2
+      - id: pci             # sp[2:4] serving PCI
+        type: u2
+      - id: word_4          # sp[4:16] raw
+        size: 12
+      - id: rsrp_word       # sp[16:20] bits 0..10 RSRP, raw/16 - 141 dBm
+        type: u4
+      - id: rsrq_word       # sp[20:24] bits 0..8 RSRQ, raw/16 - 30 dB
+        type: u4
+      - id: rssi_word       # sp[24:28] bits 0..7 RSSI, raw/2 - 141 dBm
+        type: u4
+      - id: tail            # sp[28:] raw; 36 B on every record
         size-eos: true
   serving_v3:
     doc: v3 (MDM9200) and v6 (MDM9625). The 4 B carrier header, serving cell inline.
@@ -307,7 +326,7 @@ types:
       earfcn:
         value: 'earfcn_raw & 0x3ffff'
   v50:
-    doc: v50 (SDX55) and v56 (SDX62). The v59 family's cell, 164 B.
+    doc: v50 (SDX55), v56 and v57 (SDX62). The v59 family's cell, 164 B.
     seq:
       - id: earfcn_raw
         type: u4
@@ -526,3 +545,7 @@ types:
     instances:
       pci:
         value: 'pci_word & 0x1ff'
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x01: {f3: bound, verdict: ground, fixtures: 31}

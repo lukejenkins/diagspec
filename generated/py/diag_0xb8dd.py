@@ -26,6 +26,8 @@ class Diag0xb8dd(KaitaiStruct):
             self.body = Diag0xb8dd.V07(self._io, self, self._root)
         elif _on == 6:
             self.body = Diag0xb8dd.V06(self._io, self, self._root)
+        elif _on == 11:
+            self.body = Diag0xb8dd.V0b(self._io, self, self._root)
         else:
             self.body = Diag0xb8dd.UnknownVersion(self._io, self, self._root)
 
@@ -52,8 +54,22 @@ class Diag0xb8dd(KaitaiStruct):
 
         def _read(self):
             self.ftl_snr = self._io.read_u4le()
-            self.w1 = self._io.read_u4le()
-            self.w2 = self._io.read_s4le()
+            self.ftl_snr_filt = self._io.read_u4le()
+            self.rsrp = self._io.read_s4le()
+
+
+    class ChainV0b(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb8dd.ChainV0b, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.ftl_snr = self._io.read_u4le()
+            self.ftl_snr_filt = self._io.read_s4le()
+            self.rsrp = self._io.read_s4le()
 
 
     class V07(KaitaiStruct):
@@ -118,6 +134,15 @@ class Diag0xb8dd(KaitaiStruct):
 
             return getattr(self, '_m_sfn_word_hi6', None)
 
+        @property
+        def pci(self):
+            if hasattr(self, '_m_pci'):
+                return self._m_pci
+
+            self._m_pci = (((self.hdr_word6 & 255) << 2) | (self.sfn_word >> 14))
+
+            return getattr(self, '_m_pci', None)
+
 
     class V06(KaitaiStruct):
 
@@ -175,6 +200,88 @@ class Diag0xb8dd(KaitaiStruct):
             self._m_sfn_word_hi6 = (self.sfn_word >> 10)
 
             return getattr(self, '_m_sfn_word_hi6', None)
+
+        @property
+        def pci(self):
+            if hasattr(self, '_m_pci'):
+                return self._m_pci
+
+            self._m_pci = (((self.hdr_word6 & 255) << 2) | (self.sfn_word >> 14))
+
+            return getattr(self, '_m_pci', None)
+
+
+    class V0b(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb8dd.V0b, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.hdr_b1 = self._io.read_u1()
+            self.hdr_b2 = self._io.read_u1()
+            self.hdr_b3 = self._io.read_u1()
+            self.sfn_word = self._io.read_u2le()
+            self.hdr_word6 = self._io.read_u2le()
+            self.hdr_word8 = self._io.read_u4le()
+            self.hdr_word12 = self._io.read_u4le()
+            self.hdr_word16 = self._io.read_u4le()
+            self.hdr_word20 = self._io.read_u4le()
+            self.pairs_24 = []
+            for i in range(4):
+                self.pairs_24.append(Diag0xb8dd.WordPair(self._io, self, self._root))
+            self.words_56 = []
+            for i in range(4):
+                self.words_56.append(self._io.read_u4le())
+            self.xo_freq_error_q45 = self._io.read_s4le()
+            self.word_76 = self._io.read_u4le()
+            self.chains = []
+            for i in range(4):
+                self.chains.append(Diag0xb8dd.ChainV0b(self._io, self, self._root))
+            self.rf_freq_khz = self._io.read_u4le()
+            self.rf_freq_khz_dup = self._io.read_u4le()
+            self.nr_arfcn = self._io.read_u4le()
+            self.word_140 = self._io.read_u4le()
+            self.raw_144 = self._io.read_bytes(60)
+            self.word_204 = self._io.read_u4le()
+            self.word_208 = self._io.read_u4le()
+            self.word_212 = self._io.read_u4le()
+            self.words_216 = []
+            for i in range(11):
+                self.words_216.append(self._io.read_s4le())
+            self.rx_blocks = []
+            for i in range(4):
+                self.rx_blocks.append(self._io.read_bytes(96))
+            self.trailing = self._io.read_bytes_full()
+
+        @property
+        def sfn(self):
+            if hasattr(self, '_m_sfn'):
+                return self._m_sfn
+
+            self._m_sfn = (self.sfn_word & 1023)
+
+            return getattr(self, '_m_sfn', None)
+
+        @property
+        def sfn_word_hi6(self):
+            if hasattr(self, '_m_sfn_word_hi6'):
+                return self._m_sfn_word_hi6
+
+            self._m_sfn_word_hi6 = (self.sfn_word >> 10)
+
+            return getattr(self, '_m_sfn_word_hi6', None)
+
+        @property
+        def pci(self):
+            if hasattr(self, '_m_pci'):
+                return self._m_pci
+
+            self._m_pci = (((self.hdr_word6 & 255) << 2) | (self.sfn_word >> 14))
+
+            return getattr(self, '_m_pci', None)
 
 
     class UnknownVersion(KaitaiStruct):

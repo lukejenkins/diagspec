@@ -61,7 +61,7 @@ void diag_0xb195_t::subpacket_t::_read() {
     n_body = true;
     if ((sp_size() >= 4)) {
         n_body = false;
-        switch (((((sp_id() == 30) && (sp_ver() == 2))) ? (7682) : (((((sp_id() == 31) && (sp_ver() == 3))) ? (7939) : (sp_id()))))) {
+        switch (((((sp_id() == 30) && ((sp_ver() == 1) || (sp_ver() == 2)))) ? (7682) : (((((sp_id() == 31) && ((sp_ver() == 2) || (sp_ver() == 3)))) ? (7939) : (((((sp_id() == 31) && (sp_ver() == 1))) ? (7937) : (sp_id()))))))) {
         case 7682: {
             m__raw_body = m__io->read_bytes((sp_size() - 4));
             m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
@@ -72,6 +72,12 @@ void diag_0xb195_t::subpacket_t::_read() {
             m__raw_body = m__io->read_bytes((sp_size() - 4));
             m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
             m_body = std::unique_ptr<diag_0xb195_t::request_hdr12_t>(new diag_0xb195_t::request_hdr12_t(sp_size(), m__io__raw_body.get(), this, m__root));
+            break;
+        }
+        case 7937: {
+            m__raw_body = m__io->read_bytes((sp_size() - 4));
+            m__io__raw_body = std::unique_ptr<kaitai::kstream>(new kaitai::kstream(m__raw_body));
+            m_body = std::unique_ptr<diag_0xb195_t::response_hdr4_packed_t>(new diag_0xb195_t::response_hdr4_packed_t(sp_size(), m__io__raw_body.get(), this, m__root));
             break;
         }
         case 7939: {
@@ -173,6 +179,54 @@ int32_t diag_0xb195_t::request_cell_t::pci_flags() {
     return m_pci_flags;
 }
 
+diag_0xb195_t::response_hdr4_packed_t::response_hdr4_packed_t(uint16_t p_sp_size, kaitai::kstream* p__io, diag_0xb195_t::subpacket_t* p__parent, diag_0xb195_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    m_sp_size = p_sp_size;
+    f_cells_claimed = false;
+    f_cells_fit = false;
+    f_num_cells = false;
+    _read();
+}
+
+void diag_0xb195_t::response_hdr4_packed_t::_read() {
+    m_earfcn = m__io->read_u2le();
+    m_num_cells_word = m__io->read_u2le();
+    m_cells = std::unique_ptr<std::vector<std::unique_ptr<diag_0xb195_t::packed_cell_t>>>(new std::vector<std::unique_ptr<diag_0xb195_t::packed_cell_t>>());
+    const int l_cells = num_cells();
+    for (int i = 0; i < l_cells; i++) {
+        m_cells->push_back(std::unique_ptr<diag_0xb195_t::packed_cell_t>(new diag_0xb195_t::packed_cell_t(m__io, this, m__root)));
+    }
+    m_trailing = m__io->read_bytes_full();
+}
+
+diag_0xb195_t::response_hdr4_packed_t::~response_hdr4_packed_t() {
+}
+
+int32_t diag_0xb195_t::response_hdr4_packed_t::cells_claimed() {
+    if (f_cells_claimed)
+        return m_cells_claimed;
+    f_cells_claimed = true;
+    m_cells_claimed = (num_cells_word() & 31);
+    return m_cells_claimed;
+}
+
+int32_t diag_0xb195_t::response_hdr4_packed_t::cells_fit() {
+    if (f_cells_fit)
+        return m_cells_fit;
+    f_cells_fit = true;
+    m_cells_fit = (((sp_size() >= 8)) ? (((sp_size() - 8) / 40)) : (0));
+    return m_cells_fit;
+}
+
+int32_t diag_0xb195_t::response_hdr4_packed_t::num_cells() {
+    if (f_num_cells)
+        return m_num_cells;
+    f_num_cells = true;
+    m_num_cells = (((cells_claimed() < cells_fit())) ? (cells_claimed()) : (cells_fit()));
+    return m_num_cells;
+}
+
 diag_0xb195_t::response_hdr4_t::response_hdr4_t(uint16_t p_sp_size, kaitai::kstream* p__io, diag_0xb195_t::subpacket_t* p__parent, diag_0xb195_t* p__root) : kaitai::kstruct(p__io) {
     m__parent = p__parent;
     m__root = p__root;
@@ -201,7 +255,7 @@ int32_t diag_0xb195_t::response_hdr4_t::cells_claimed() {
     if (f_cells_claimed)
         return m_cells_claimed;
     f_cells_claimed = true;
-    m_cells_claimed = (num_cells_word() & 127);
+    m_cells_claimed = (num_cells_word() & 31);
     return m_cells_claimed;
 }
 
@@ -277,6 +331,47 @@ int32_t diag_0xb195_t::response_hdr8_t::num_cells() {
     f_num_cells = true;
     m_num_cells = (((cells_claimed() < cells_fit())) ? (cells_claimed()) : (cells_fit()));
     return m_num_cells;
+}
+
+diag_0xb195_t::packed_cell_t::packed_cell_t(kaitai::kstream* p__io, diag_0xb195_t::response_hdr4_packed_t* p__parent, diag_0xb195_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    f_pci = false;
+    f_pci_flags = false;
+    _read();
+}
+
+void diag_0xb195_t::packed_cell_t::_read() {
+    m_pci_raw = m__io->read_u4le();
+    m_word_4 = m__io->read_u4le();
+    m_word_8 = m__io->read_u4le();
+    m_word_12 = m__io->read_u4le();
+    m_word_16 = m__io->read_u4le();
+    m_reserved0 = m__io->read_u4le();
+    m_aux0 = m__io->read_u2le();
+    m_aux1 = m__io->read_u2le();
+    m_timing0 = m__io->read_u4le();
+    m_timing1 = m__io->read_u4le();
+    m_reserved1 = m__io->read_u4le();
+}
+
+diag_0xb195_t::packed_cell_t::~packed_cell_t() {
+}
+
+int32_t diag_0xb195_t::packed_cell_t::pci() {
+    if (f_pci)
+        return m_pci;
+    f_pci = true;
+    m_pci = (pci_raw() & 511);
+    return m_pci;
+}
+
+int32_t diag_0xb195_t::packed_cell_t::pci_flags() {
+    if (f_pci_flags)
+        return m_pci_flags;
+    f_pci_flags = true;
+    m_pci_flags = (pci_raw() >> 9);
+    return m_pci_flags;
 }
 
 diag_0xb195_t::response_cell_t::response_cell_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent, diag_0xb195_t* p__root) : kaitai::kstruct(p__io) {

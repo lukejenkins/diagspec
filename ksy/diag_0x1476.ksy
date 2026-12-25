@@ -30,12 +30,18 @@
 # no `fake_align`, so its gps_week sits at 19; anything else takes _POS_FMT. The
 # profile has no `_io.size`, so v02 reads the u16 at 19 and switches on it:
 # zero is _POS_FMT's `fake_align` pad, non-zero is MDM9600's gps_week. That is
-# diaggrok's own constraint (its MDM9600 path raises on week 0), and the
+# diaggrok's own constraint (its MDM9600 path raises on week 0, except on the
+# empty pos_source 0 report below), and the
 # _POS_FMT pad is zero on every v7 / v8 / v10 corpus record (the same struct).
 # The two residues are confined and tested (tests/test_diag_0x1476_per_version.py):
 # a 797 B v2 with week 0 parses as pos_fmt here and is refused by diaggrok and
 # by the C++ leg, and a non-797 B v2 with a non-zero pad (no corpus record has
 # one; no 291 B v2 is attested at all) parses as mdm9600 here.
+# Real 797 B records with week 0 exist (3, MC7700 and EM7355): empty reports,
+# pos_source 0 and zero throughout [19:56], so pos_fmt and mdm9600 read the same
+# zero week, clock and position. diaggrok returns them; the C++ leg refuses.
+# gps_week 0xFFFF in mdm9600 = no GPS time yet: gps_tow_ms is then not a time of
+# week (it can exceed 604800000), and the position is not a fix.
 #
 # Fixtures are REAL records only: every type is diffed over committed
 # captured payloads (diaggrok's gnss_1476_*.bin test data), the operator's
@@ -60,6 +66,7 @@ seq:
     type:
       switch-on: version
       cases:
+        0x00: v00
         0x02: v02
         0x04: compact(13)
         0x06: compact(13)
@@ -135,6 +142,48 @@ types:
         type: u1
       - id: total_bds_svs     # [290]
         type: u1
+
+  # v0 (Pantech UML290 / MDM9600, 777 B; diaggrok v30): the MDM9600
+  # header with gps_week in place at 19, then the trailer raw. Every v0 record
+  # in the corpus is a no-fix seed report (gps_week 0xFFFF; lat/lon the CCAT
+  # seed or 0 / 0, per the firmware's mc_celldb F3), so the trailer holds only
+  # defaults and its layout is not v2's: it is one raw field (v0_trailer_raw).
+  v00:
+    seq:
+      - id: f_count           # [1:5]
+        type: u4
+      - id: pos_source        # [5]  4 on every v0 record
+        type: u1
+      - id: reserved1         # [6:10]
+        type: u4
+      - id: pos_vel_flag      # [10:12]
+        type: u2
+      - id: pos_vel_flag2     # [12:16]
+        type: u4
+      - id: failure_code      # [16]
+        type: u1
+      - id: fix_events        # [17:19]
+        type: u2
+      - id: gps_week          # [19:21] 0xFFFF = no time solution
+        type: u2
+      - id: gps_tow_ms        # [21:25]
+        type: u4
+      - id: glo_four_year     # [25]
+        type: u1
+      - id: glo_days          # [26:28]
+        type: u2
+      - id: glo_tow_ms        # [28:32]
+        type: u4
+      - id: pos_count         # [32:36] reports since boot
+        type: u4
+      - id: lat_rad           # [36:44]
+        type: f8
+      - id: lon_rad           # [44:52]
+        type: f8
+      - id: alt_m             # [52:56]
+        type: f4
+      - id: trailer           # [56:777] raw (diaggrok v0_trailer_raw)
+        size-eos: true
 
   # v2. [1:19] is the _POS_FMT header, then the u16 at 19 picks the layout.
   v02:
@@ -369,3 +418,20 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x00: {f3: bound, verdict: ground, fixtures: 2}
+  0x02: {f3: bound, verdict: ground, fixtures: 1}
+  0x04: {f3: bound, verdict: ground, fixtures: 1}
+  0x06: {f3: bound, verdict: ground, fixtures: 1}
+  0x07: {f3: bound, verdict: ground, fixtures: 1}
+  0x08: {f3: bound, verdict: ground, fixtures: 1}
+  0x0a: {f3: bound, verdict: ground, fixtures: 2}
+  0x0b: {f3: bound, verdict: ground, fixtures: 1}
+  0x0c: {f3: bound, verdict: ground, fixtures: 1}
+  0x0d: {f3: bound, verdict: ground, fixtures: 1}
+  0x15: {f3: bound, verdict: ground, fixtures: 1}
+  0x18: {f3: bound, verdict: ground, fixtures: 3}
+  0x1a: {f3: bound, verdict: ground, fixtures: 1}
+  0x1e: {f3: bound, verdict: ground, fixtures: 2}

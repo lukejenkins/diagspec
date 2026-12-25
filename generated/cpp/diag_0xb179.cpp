@@ -14,6 +14,10 @@ diag_0xb179_t::diag_0xb179_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent,
 void diag_0xb179_t::_read() {
     m_version = m__io->read_u1();
     switch (version()) {
+    case 1: {
+        m_body = std::unique_ptr<diag_0xb179_t::v01_t>(new diag_0xb179_t::v01_t(m__io, this, m__root));
+        break;
+    }
     case 2: {
         m_body = std::unique_ptr<diag_0xb179_t::v02_t>(new diag_0xb179_t::v02_t(m__io, this, m__root));
         break;
@@ -38,6 +42,37 @@ void diag_0xb179_t::_read() {
 }
 
 diag_0xb179_t::~diag_0xb179_t() {
+}
+
+diag_0xb179_t::v01_t::v01_t(kaitai::kstream* p__io, diag_0xb179_t* p__parent, diag_0xb179_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0xb179_t::v01_t::_read() {
+    m_hdr_pad_raw = m__io->read_bytes(3);
+    m_earfcn = m__io->read_u2le();
+    m_pci = m__io->read_u2le();
+    m_sys_sf = m__io->read_u2le();
+    m_rsrp_raw = m__io->read_u2le();
+    m_rsrq_raw = m__io->read_u2le();
+    m_n_neighbors = m__io->read_u1();
+    m_n_detected = m__io->read_u1();
+    m_neighbors = std::unique_ptr<std::vector<std::unique_ptr<diag_0xb179_t::neighbor_v01_t>>>(new std::vector<std::unique_ptr<diag_0xb179_t::neighbor_v01_t>>());
+    const int l_neighbors = n_neighbors();
+    for (int i = 0; i < l_neighbors; i++) {
+        m_neighbors->push_back(std::unique_ptr<diag_0xb179_t::neighbor_v01_t>(new diag_0xb179_t::neighbor_v01_t(m__io, this, m__root)));
+    }
+    m_detected = std::unique_ptr<std::vector<std::unique_ptr<diag_0xb179_t::detected_cell_v01_t>>>(new std::vector<std::unique_ptr<diag_0xb179_t::detected_cell_v01_t>>());
+    const int l_detected = n_detected();
+    for (int i = 0; i < l_detected; i++) {
+        m_detected->push_back(std::unique_ptr<diag_0xb179_t::detected_cell_v01_t>(new diag_0xb179_t::detected_cell_v01_t(m__io, this, m__root)));
+    }
+    m_tail_raw = m__io->read_bytes_full();
+}
+
+diag_0xb179_t::v01_t::~v01_t() {
 }
 
 diag_0xb179_t::v02_t::v02_t(kaitai::kstream* p__io, diag_0xb179_t* p__parent, diag_0xb179_t* p__root) : kaitai::kstruct(p__io) {
@@ -158,6 +193,34 @@ int32_t diag_0xb179_t::v04_v38_t::cc_idx() {
     f_cc_idx = true;
     m_cc_idx = (cc_word() & 7);
     return m_cc_idx;
+}
+
+diag_0xb179_t::neighbor_v01_t::neighbor_v01_t(kaitai::kstream* p__io, diag_0xb179_t::v01_t* p__parent, diag_0xb179_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0xb179_t::neighbor_v01_t::_read() {
+    m_pci = m__io->read_u2le();
+    m_rsrp_raw = m__io->read_u2le();
+    m_rsrq_raw = m__io->read_u2le();
+}
+
+diag_0xb179_t::neighbor_v01_t::~neighbor_v01_t() {
+}
+
+diag_0xb179_t::detected_cell_v01_t::detected_cell_v01_t(kaitai::kstream* p__io, diag_0xb179_t::v01_t* p__parent, diag_0xb179_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0xb179_t::detected_cell_v01_t::_read() {
+    m_pci = m__io->read_u2le();
+}
+
+diag_0xb179_t::detected_cell_v01_t::~detected_cell_v01_t() {
 }
 
 diag_0xb179_t::neighbor_t::neighbor_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent, diag_0xb179_t* p__root) : kaitai::kstruct(p__io) {

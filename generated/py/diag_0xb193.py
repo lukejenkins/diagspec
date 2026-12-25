@@ -42,7 +42,11 @@ class Diag0xb193(KaitaiStruct):
             self.subpacket_version = self._io.read_u1()
             self.subpacket_size = self._io.read_u2le()
             _on = self.subpacket_version
-            if _on == 3:
+            if _on == 2:
+                self._raw_body = self._io.read_bytes(self.body_size)
+                _io__raw_body = KaitaiStream(BytesIO(self._raw_body))
+                self.body = Diag0xb193.ServingV2(_io__raw_body, self, self._root)
+            elif _on == 3:
                 self._raw_body = self._io.read_bytes(self.body_size)
                 _io__raw_body = KaitaiStream(BytesIO(self._raw_body))
                 self.body = Diag0xb193.ServingV3(_io__raw_body, self, self._root)
@@ -86,6 +90,10 @@ class Diag0xb193(KaitaiStruct):
                 self._raw_body = self._io.read_bytes(self.body_size)
                 _io__raw_body = KaitaiStream(BytesIO(self._raw_body))
                 self.body = Diag0xb193.V50(_io__raw_body, self, self._root)
+            elif _on == 57:
+                self._raw_body = self._io.read_bytes(self.body_size)
+                _io__raw_body = KaitaiStream(BytesIO(self._raw_body))
+                self.body = Diag0xb193.V50(_io__raw_body, self, self._root)
             elif _on == 59:
                 self._raw_body = self._io.read_bytes(self.body_size)
                 _io__raw_body = KaitaiStream(BytesIO(self._raw_body))
@@ -124,6 +132,24 @@ class Diag0xb193(KaitaiStruct):
 
         def _read(self):
             self.raw = self._io.read_bytes_full()
+
+
+    class ServingV2(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb193.ServingV2, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.earfcn = self._io.read_u2le()
+            self.pci = self._io.read_u2le()
+            self.word_4 = self._io.read_bytes(12)
+            self.rsrp_word = self._io.read_u4le()
+            self.rsrq_word = self._io.read_u4le()
+            self.rssi_word = self._io.read_u4le()
+            self.tail = self._io.read_bytes_full()
 
 
     class ServingV3(KaitaiStruct):

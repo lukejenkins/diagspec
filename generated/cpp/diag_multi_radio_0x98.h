@@ -70,9 +70,9 @@ public:
 
 private:
     std::string m_opcode;
-    uint8_t m_radio_id;
+    uint8_t m_version;
     std::string m_pad;
-    uint32_t m_tx_mask;
+    uint32_t m_wrapper_id;
     std::unique_ptr<diag_multi_radio_0x98_t::inner_frame_t> m_inner;
     diag_multi_radio_0x98_t* m__root;
     kaitai::kstruct* m__parent;
@@ -81,9 +81,9 @@ private:
 
 public:
     std::string opcode() const { return m_opcode; }
-    uint8_t radio_id() const { return m_radio_id; }
+    uint8_t version() const { return m_version; }
     std::string pad() const { return m_pad; }
-    uint32_t tx_mask() const { return m_tx_mask; }
+    uint32_t wrapper_id() const { return m_wrapper_id; }
     diag_multi_radio_0x98_t::inner_frame_t* inner() const { return m_inner.get(); }
     diag_multi_radio_0x98_t* _root() const { return m__root; }
     kaitai::kstruct* _parent() const { return m__parent; }

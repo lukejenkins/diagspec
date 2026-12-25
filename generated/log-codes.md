@@ -4,7 +4,7 @@
 
 # Log codes and versions
 
-**79 log codes and 187 log code versions**: 76 codes decode 187 (code, version) layouts, and 3 codes have a single layout with no `version` field. 20 more specs cover the framing and containers around the records.
+**88 log codes and 234 log code versions**: 84 codes decode 234 (code, version) layouts, and 4 codes have a single layout with no `version` field. 20 more specs cover the framing and containers around the records.
 
 **Versions** lists the values of the record's `version` byte that the spec decodes. Any other version falls through to the spec's `_` case, which keeps the record's bytes without decoding them.
 
@@ -22,21 +22,21 @@
 | 0x1393 | QMI link 3 Tx PDU | `0x01` | [diag_0x1393.ksy](../ksy/diag_0x1393.ksy) |
 | 0x13A4 | QMI link 12 Rx PDU | `0x01` | [diag_0x13a4.ksy](../ksy/diag_0x13a4.ksy) |
 | 0x13A5 | QMI link 12 Tx PDU | `0x01` | [diag_0x13a5.ksy](../ksy/diag_0x13a5.ksy) |
-| 0x1476 | GNSS position report | `0x02`, `0x04`, `0x06`, `0x07`, `0x08`, `0x0a`, `0x0b`, `0x0c`, `0x0d`, `0x15`, `0x18`, `0x1a`, `0x1e` | [diag_0x1476.ksy](../ksy/diag_0x1476.ksy) |
+| 0x1476 | GNSS position report | `0x00`, `0x02`, `0x04`, `0x06`, `0x07`, `0x08`, `0x0a`, `0x0b`, `0x0c`, `0x0d`, `0x15`, `0x18`, `0x1a`, `0x1e` | [diag_0x1476.ksy](../ksy/diag_0x1476.ksy) |
 | 0x1477 | GNSS GPS measurement report | `0x00`, `0x02` | [diag_0x1477.ksy](../ksy/diag_0x1477.ksy) |
 | 0x1480 | GNSS GLONASS measurement report | `0x00`, `0x02` | [diag_0x1480.ksy](../ksy/diag_0x1480.ksy) |
 | 0x14D8 | GNSS ME position fix | single layout (no `version` field) | [diag_0x14d8.ksy](../ksy/diag_0x14d8.ksy) |
 | 0x14DE | GNSS OEM DRE measurement report | `0x02` | [diag_0x14de.ksy](../ksy/diag_0x14de.ksy) |
-| 0x14FD | GNSS Terrestrial Location Engine serving-cell report | `0x03`, `0x08`, `0x0a` | [diag_0x14fd.ksy](../ksy/diag_0x14fd.ksy) |
+| 0x14FD | GNSS Terrestrial Location Engine serving-cell report | `0x01`, `0x03`, `0x08`, `0x0a` | [diag_0x14fd.ksy](../ksy/diag_0x14fd.ksy) |
 | 0x1507 | TLM cell-database failed lookup | `0x00` | [diag_0x1507.ksy](../ksy/diag_0x1507.ksy) |
 | 0x1526 | GNSS per-satellite measurement validity | `0x01`, `0x02` | [diag_0x1526.ksy](../ksy/diag_0x1526.ksy) |
-| 0x1544 | QMI QCSI packet | `0x02` | [diag_0x1544.ksy](../ksy/diag_0x1544.ksy) |
-| 0x158C | GNSS per-constellation RF statistics | `0x01` | [diag_0x158c.ksy](../ksy/diag_0x158c.ksy) |
+| 0x1544 | QMI QCSI packet | `0x01`, `0x02` | [diag_0x1544.ksy](../ksy/diag_0x1544.ksy) |
+| 0x158C | PMIC ADC conversion result | `0x01` | [diag_0x158c.ksy](../ksy/diag_0x158c.ksy) |
 | 0x1807 | GNSS position-engine multiplexed measurement log | `0x01`, `0x03`, `0x04`, `0x05`, `0x06`, `0x09`, `0x0a`, `0x0b` | [diag_0x1807.ksy](../ksy/diag_0x1807.ksy) |
 | 0x1874 | MCPM session power / LTE ML1 DL measurement | `0x04`, `0x05`, `0x06`, `0x0b`, `0x0c`, `0x0d`, `0x11`, `0x6b` | [diag_0x1874.ksy](../ksy/diag_0x1874.ksy) |
 | 0x1875 | LTE ML1 serving cell timing | `0x00` | [diag_0x1875.ksy](../ksy/diag_0x1875.ksy) |
 | 0x18AC | GNSS GTS time update | `0x00`, `0x01`, `0x04` | [diag_0x18ac.ksy](../ksy/diag_0x18ac.ksy) |
-| 0x18AE | GNSS Global Time Services events | `0x04`, `0x05`, `0x06`, `0x08`, `0x09` | [diag_0x18ae.ksy](../ksy/diag_0x18ae.ksy) |
+| 0x18AE | GNSS Global Time Services events | `0x04`, `0x05`, `0x06`, `0x07`, `0x08`, `0x09` | [diag_0x18ae.ksy](../ksy/diag_0x18ae.ksy) |
 | 0x1C6C | injected-event XML trace | `0x00` | [diag_0x1c6c.ksy](../ksy/diag_0x1c6c.ksy) |
 | 0x1C7C | GNSS ME-engine telemetry | `0x01`, `0x02` | [diag_0x1c7c.ksy](../ksy/diag_0x1c7c.ksy) |
 | 0x1C8F | GNSS client-API location report | `0x0a`, `0x12` | [diag_0x1c8f.ksy](../ksy/diag_0x1c8f.ksy) |
@@ -50,7 +50,7 @@
 | 0xB062 | LTE MAC RACH attempt | `0x01` | [diag_0xb062.ksy](../ksy/diag_0xb062.ksy) |
 | 0xB063 | LTE MAC DL transport block | `0x01`, `0x31`, `0x32` | [diag_0xb063.ksy](../ksy/diag_0xb063.ksy) |
 | 0xB064 | LTE MAC UL transport block | `0x01` | [diag_0xb064.ksy](../ksy/diag_0xb064.ksy) |
-| 0xB0C0 | LTE RRC OTA message | `0x02`, `0x07`, `0x09`, `0x0c`, `0x0d`, `0x0e`, `0x0f`, `0x14`, `0x18`, `0x1a`, `0x1b`, `0x1e` | [diag_0xb0c0.ksy](../ksy/diag_0xb0c0.ksy) |
+| 0xB0C0 | LTE RRC OTA message | `0x01`, `0x02`, `0x06`, `0x07`, `0x09`, `0x0c`, `0x0d`, `0x0e`, `0x0f`, `0x14`, `0x18`, `0x1a`, `0x1b`, `0x1e` | [diag_0xb0c0.ksy](../ksy/diag_0xb0c0.ksy) |
 | 0xB0CD | LTE RRC supported CA band combinations | `0x20`, `0x28`, `0x29` | [diag_0xb0cd.ksy](../ksy/diag_0xb0cd.ksy) |
 | 0xB0E0 | LTE NAS ESM security-protected OTA incoming | `0x01` | [diag_0xb0e0.ksy](../ksy/diag_0xb0e0.ksy) |
 | 0xB0E1 | LTE NAS ESM security-protected OTA outgoing | `0x01` | [diag_0xb0e1.ksy](../ksy/diag_0xb0e1.ksy) |
@@ -60,19 +60,26 @@
 | 0xB0ED | LTE NAS EMM plain OTA outgoing | `0x01` | [diag_0xb0ed.ksy](../ksy/diag_0xb0ed.ksy) |
 | 0xB0EE | LTE NAS EMM state | `0x02` | [diag_0xb0ee.ksy](../ksy/diag_0xb0ee.ksy) |
 | 0xB0EF | LTE NAS EMM USIM card mode | `0x01` | [diag_0xb0ef.ksy](../ksy/diag_0xb0ef.ksy) |
+| 0xB110 | LTE ML1 MSGR message log | single layout (no `version` field) | [diag_0xb110.ksy](../ksy/diag_0xb110.ksy) |
 | 0xB114 | LTE LL1 serving-cell frame timing | `0x01`, `0x2b`, `0x65`, `0x7a`, `0x8d`, `0xa1` | [diag_0xb114.ksy](../ksy/diag_0xb114.ksy) |
-| 0xB12E | LTE LL1 PBCH decoding results | `0x02`, `0x65`, `0x79`, `0x8e` | [diag_0xb12e.ksy](../ksy/diag_0xb12e.ksy) |
+| 0xB12B | LTE LL1 VPE scheduler record | `0x16`, `0x17`, `0x29`, `0x65`, `0x79`, `0x7a`, `0xa3`, `0xa4`, `0xa5`, `0xa6`, `0xac` | [diag_0xb12b.ksy](../ksy/diag_0xb12b.ksy) |
+| 0xB12E | LTE LL1 PBCH decoding results | `0x02`, `0x03`, `0x65`, `0x79`, `0x8e` | [diag_0xb12e.ksy](../ksy/diag_0xb12e.ksy) |
 | 0xB133 | LTE LL1 Doppler-estimation accumulator | `0x79`, `0xa1` | [diag_0xb133.ksy](../ksy/diag_0xb133.ksy) |
+| 0xB13E | LTE LL1 per-carrier, per-subframe timing log | `0x6b`, `0x7a`, `0x8e`, `0xa2`, `0xa3`, `0xa4`, `0xa9` | [diag_0xb13e.ksy](../ksy/diag_0xb13e.ksy) |
 | 0xB141 | LTE per-subframe Rx-chain count and filter coefficients | `0x79` | [diag_0xb141.ksy](../ksy/diag_0xb141.ksy) |
+| 0xB14A | LTE LL1 per-subframe CSF spectral efficiency | `0x01`, `0x16`, `0x65`, `0x8e`, `0xa1` | [diag_0xb14a.ksy](../ksy/diag_0xb14a.ksy) |
 | 0xB168 | LTE ML1 RACH Msg2 (random access response) | `0x01`, `0x18` | [diag_0xb168.ksy](../ksy/diag_0xb168.ksy) |
 | 0xB176 | LTE ML1 initial acquisition results | `0x01`, `0x03`, `0x10`, `0x20` | [diag_0xb176.ksy](../ksy/diag_0xb176.ksy) |
-| 0xB179 | LTE ML1 connected-mode intra-frequency measurement results | `0x02`, `0x03`, `0x04`, `0x38` | [diag_0xb179.ksy](../ksy/diag_0xb179.ksy) |
-| 0xB17F | LTE ML1 serving and neighbour cell measurement | `0x03`, `0x04`, `0x05` | [diag_0xb17f.ksy](../ksy/diag_0xb17f.ksy) |
-| 0xB180 | LTE ML1 neighbour measurements | `0x04`, `0x05` | [diag_0xb180.ksy](../ksy/diag_0xb180.ksy) |
+| 0xB179 | LTE ML1 connected-mode intra-frequency measurement results | `0x01`, `0x02`, `0x03`, `0x04`, `0x38` | [diag_0xb179.ksy](../ksy/diag_0xb179.ksy) |
+| 0xB17F | LTE ML1 serving and neighbour cell measurement | `0x01`, `0x03`, `0x04`, `0x05` | [diag_0xb17f.ksy](../ksy/diag_0xb17f.ksy) |
+| 0xB180 | LTE ML1 neighbour measurements | `0x02`, `0x04`, `0x05` | [diag_0xb180.ksy](../ksy/diag_0xb180.ksy) |
 | 0xB192 | LTE ML1 idle-mode neighbour cell measurement | `0x01` | [diag_0xb192.ksy](../ksy/diag_0xb192.ksy) |
 | 0xB193 | LTE ML1 serving cell measurement response | `0x01` | [diag_0xb193.ksy](../ksy/diag_0xb193.ksy) |
 | 0xB195 | LTE ML1 connected-mode neighbour cell measurement | `0x01` | [diag_0xb195.ksy](../ksy/diag_0xb195.ksy) |
 | 0xB1A7 | LTE ML1 timestamped event ring-buffer flush | `0x10` | [diag_0xb1a7.ksy](../ksy/diag_0xb1a7.ksy) |
+| 0xB30A | LTE LL1 per-subframe timing record | `0x8e`, `0x8f`, `0x90` | [diag_0xb30a.ksy](../ksy/diag_0xb30a.ksy) |
+| 0xB315 | LTE per-slot event record | `0xb6`, `0xb7` | [diag_0xb315.ksy](../ksy/diag_0xb315.ksy) |
+| 0xB368 | SDX72 serving cell and cell-history array | `0x3b`, `0x3d` | [diag_0xb368.ksy](../ksy/diag_0xb368.ksy) |
 | 0xB800 | NR5G NAS SM plain OTA incoming | `0x01` | [diag_0xb800.ksy](../ksy/diag_0xb800.ksy) |
 | 0xB801 | NR5G NAS SM plain OTA outgoing | `0x01` | [diag_0xb801.ksy](../ksy/diag_0xb801.ksy) |
 | 0xB808 | NR5G NAS MM security-protected OTA incoming | `0x01` | [diag_0xb808.ksy](../ksy/diag_0xb808.ksy) |
@@ -82,12 +89,14 @@
 | 0xB814 | NR5G NAS MM plain OTA container | `0x01` | [diag_0xb814.ksy](../ksy/diag_0xb814.ksy) |
 | 0xB821 | NR5G RRC OTA message | `0x09`, `0x0c`, `0x0e`, `0x11`, `0x13`, `0x17`, `0x1a` | [diag_0xb821.ksy](../ksy/diag_0xb821.ksy) |
 | 0xB822 | NR5G RRC MIB info | `0x00`, `0x03` | [diag_0xb822.ksy](../ksy/diag_0xb822.ksy) |
-| 0xB823 | NR5G RRC serving cell info | `0x02`, `0x03`, `0x04` | [diag_0xb823.ksy](../ksy/diag_0xb823.ksy) |
+| 0xB823 | NR5G RRC serving cell info | `0x00`, `0x02`, `0x03`, `0x04` | [diag_0xb823.ksy](../ksy/diag_0xb823.ksy) |
 | 0xB825 | NR5G RRC configuration info | `0x00`, `0x03`, `0x04`, `0x06`, `0x08`, `0x0a` | [diag_0xb825.ksy](../ksy/diag_0xb825.ksy) |
 | 0xB826 | NR5G RRC supported CA band combinations | `0x07`, `0x09`, `0x0a`, `0x0d`, `0x0e`, `0x11` | [diag_0xb826.ksy](../ksy/diag_0xb826.ksy) |
 | 0xB88A | NR5G MAC RACH attempt | `0x07`, `0x0a`, `0x0e` | [diag_0xb88a.ksy](../ksy/diag_0xb88a.ksy) |
 | 0xB8B5 | NR5G MAC Tx power distribution statistics | `0x20000`, `0x30000`, `0x30001` | [diag_0xb8b5.ksy](../ksy/diag_0xb8b5.ksy) |
-| 0xB8DD | NR5G LL1 serving frequency-tracking loop | `0x06`, `0x07` | [diag_0xb8dd.ksy](../ksy/diag_0xb8dd.ksy) |
+| 0xB8C0 | NR5G L1 per-slot receive configuration | `0x00`, `0x07`, `0x08` | [diag_0xb8c0.ksy](../ksy/diag_0xb8c0.ksy) |
+| 0xB8DD | NR5G LL1 serving frequency-tracking loop | `0x06`, `0x07`, `0x0b` | [diag_0xb8dd.ksy](../ksy/diag_0xb8dd.ksy) |
+| 0xB8FF | NR5G downlink receive configuration | `0x01`, `0x08` | [diag_0xb8ff.ksy](../ksy/diag_0xb8ff.ksy) |
 | 0xB97F | NR5G ML1 measurement database update | `0x00`, `0x07`, `0x09`, `0x0a` | [diag_0xb97f.ksy](../ksy/diag_0xb97f.ksy) |
 
 ## Framing and containers

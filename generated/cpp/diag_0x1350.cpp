@@ -66,15 +66,42 @@ diag_0x1350_t::v06_t::v06_t(kaitai::kstream* p__io, diag_0x1350_t* p__parent, di
 }
 
 void diag_0x1350_t::v06_t::_read() {
-    m_const_06 = m__io->read_u1();
-    m_reserved_2 = m__io->read_u1();
-    m_hdr_var7 = m__io->read_bytes(7);
-    m_reserved_10 = m__io->read_bytes(3);
+    m_record_kind = m__io->read_u1();
+    m_byte_2 = m__io->read_u1();
+    m_hdr_var4 = m__io->read_bytes(4);
+    m_sys_time_lo = m__io->read_u4le();
+    m_sys_time_hi = m__io->read_u2le();
     m_const_13 = m__io->read_u1();
     m_flag14 = m__io->read_u1();
     m_reserved_15 = m__io->read_bytes(2);
     m_hdr_slot = std::unique_ptr<diag_0x1350_t::v06_entry_t>(new diag_0x1350_t::v06_entry_t(m__io, this, m__root));
-    m_marker_a = m__io->read_bytes(2);
+    m_marker_word = m__io->read_u2le();
+    switch (((record_kind() << 16) | marker_word())) {
+    case 459098: {
+        m_form = std::unique_ptr<diag_0x1350_t::v06_hdr_t>(new diag_0x1350_t::v06_hdr_t(m__io, this, m__root));
+        break;
+    }
+    case 393216: {
+        m_form = std::unique_ptr<diag_0x1350_t::v06_mdm9600_t>(new diag_0x1350_t::v06_mdm9600_t(m__io, this, m__root));
+        break;
+    }
+    default: {
+        m_form = std::unique_ptr<diag_0x1350_t::v06_1x_t>(new diag_0x1350_t::v06_1x_t(m__io, this, m__root));
+        break;
+    }
+    }
+}
+
+diag_0x1350_t::v06_t::~v06_t() {
+}
+
+diag_0x1350_t::v06_1x_t::v06_1x_t(kaitai::kstream* p__io, diag_0x1350_t::v06_t* p__parent, diag_0x1350_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0x1350_t::v06_1x_t::_read() {
     m_cfg_b27 = m__io->read_u1();
     m_marker_tail = m__io->read_u1();
     m_n_entries = m__io->read_u1();
@@ -88,7 +115,72 @@ void diag_0x1350_t::v06_t::_read() {
     m_trailing = m__io->read_bytes_full();
 }
 
-diag_0x1350_t::v06_t::~v06_t() {
+diag_0x1350_t::v06_1x_t::~v06_1x_t() {
+}
+
+diag_0x1350_t::v06_hdr_t::v06_hdr_t(kaitai::kstream* p__io, diag_0x1350_t::v06_t* p__parent, diag_0x1350_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0x1350_t::v06_hdr_t::_read() {
+    m_temp_mdegc = m__io->read_u2le();
+    m_n_entries = m__io->read_u1();
+    m_reserved_30 = m__io->read_bytes(5);
+    m_entries = std::unique_ptr<std::vector<std::unique_ptr<diag_0x1350_t::v06_entry_t>>>(new std::vector<std::unique_ptr<diag_0x1350_t::v06_entry_t>>());
+    const int l_entries = n_entries();
+    for (int i = 0; i < l_entries; i++) {
+        m_entries->push_back(std::unique_ptr<diag_0x1350_t::v06_entry_t>(new diag_0x1350_t::v06_entry_t(m__io, this, m__root)));
+    }
+    m_trailer = m__io->read_bytes(10);
+    m_trailing = m__io->read_bytes_full();
+}
+
+diag_0x1350_t::v06_hdr_t::~v06_hdr_t() {
+}
+
+diag_0x1350_t::v06_mdm9600_t::v06_mdm9600_t(kaitai::kstream* p__io, diag_0x1350_t::v06_t* p__parent, diag_0x1350_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0x1350_t::v06_mdm9600_t::_read() {
+    m_reserved_27 = m__io->read_bytes(2);
+    m_temp_degc = m__io->read_u1();
+    m_reserved_30 = m__io->read_bytes(3);
+    m_n_slots = m__io->read_u1();
+    m_reserved_34 = m__io->read_bytes(3);
+    m_band_class = m__io->read_u2le();
+    m_channel = m__io->read_u2le();
+    m_dl_freq_mhz = m__io->read_u2le();
+    m_reserved_43 = m__io->read_bytes(2);
+    m_slots = std::unique_ptr<std::vector<std::unique_ptr<diag_0x1350_t::v06_mdm9600_slot_t>>>(new std::vector<std::unique_ptr<diag_0x1350_t::v06_mdm9600_slot_t>>());
+    const int l_slots = n_slots();
+    for (int i = 0; i < l_slots; i++) {
+        m_slots->push_back(std::unique_ptr<diag_0x1350_t::v06_mdm9600_slot_t>(new diag_0x1350_t::v06_mdm9600_slot_t(m__io, this, m__root)));
+    }
+    m_trailing = m__io->read_bytes_full();
+}
+
+diag_0x1350_t::v06_mdm9600_t::~v06_mdm9600_t() {
+}
+
+diag_0x1350_t::v06_mdm9600_slot_t::v06_mdm9600_slot_t(kaitai::kstream* p__io, diag_0x1350_t::v06_mdm9600_t* p__parent, diag_0x1350_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0x1350_t::v06_mdm9600_slot_t::_read() {
+    m_vco = m__io->read_u2le();
+    m_w1 = m__io->read_s2le();
+    m_w2 = m__io->read_s2le();
+    m_rot_q2 = m__io->read_s2le();
+}
+
+diag_0x1350_t::v06_mdm9600_slot_t::~v06_mdm9600_slot_t() {
 }
 
 diag_0x1350_t::v05_entry_t::v05_entry_t(kaitai::kstream* p__io, diag_0x1350_t::v05_t* p__parent, diag_0x1350_t* p__root) : kaitai::kstruct(p__io) {
@@ -122,7 +214,7 @@ void diag_0x1350_t::v05_entry_tail_t::_read() {
 diag_0x1350_t::v05_entry_tail_t::~v05_entry_tail_t() {
 }
 
-diag_0x1350_t::v06_entry_t::v06_entry_t(kaitai::kstream* p__io, diag_0x1350_t::v06_t* p__parent, diag_0x1350_t* p__root) : kaitai::kstruct(p__io) {
+diag_0x1350_t::v06_entry_t::v06_entry_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent, diag_0x1350_t* p__root) : kaitai::kstruct(p__io) {
     m__parent = p__parent;
     m__root = p__root;
     _read();

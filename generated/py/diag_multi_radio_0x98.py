@@ -31,9 +31,9 @@ class DiagMultiRadio0x98(KaitaiStruct):
         self.opcode = self._io.read_bytes(1)
         if not self.opcode == b"\x98":
             raise kaitaistruct.ValidationNotEqualError(b"\x98", self.opcode, self._io, u"/seq/0")
-        self.radio_id = self._io.read_u1()
+        self.version = self._io.read_u1()
         self.pad = self._io.read_bytes(2)
-        self.tx_mask = self._io.read_u4le()
+        self.wrapper_id = self._io.read_u4le()
         self._raw_inner = self._io.read_bytes_full()
         _io__raw_inner = KaitaiStream(BytesIO(self._raw_inner))
         self.inner = DiagMultiRadio0x98.InnerFrame(_io__raw_inner, self, self._root)

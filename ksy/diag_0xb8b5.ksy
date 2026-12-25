@@ -33,6 +33,11 @@
 # `trailing`. tests/test_diag_0xb8b5_per_version.py pins diaggrok's shell
 # fields to the record's bytes at the shell offsets, written out independently.
 #
+# The 140 B v3 idle form (TCL MW513U) falls under the same exemption: a header
+# whose count is 0, then 128 zero bytes, told apart from the 12 B header-only
+# record by length alone. Here the 128 bytes land in `trailing`; diaggrok keeps
+# them raw as slots_raw. The same test pins the two as equal.
+#
 # Overlapping views diaggrok exposes (pinned, not diffed): top-level field_d /
 # field_c / tail are entry 0 (or, header-only, tail = field_b's 4 bytes);
 # entries[].tail is a hex string there and bytes here.
@@ -71,7 +76,7 @@ types:
         type: entry
         repeat: expr
         repeat-expr: count
-      - id: trailing       # empty on every entry-form record; the 90 B shell's rest lands here
+      - id: trailing       # empty on every entry-form record; the rest of the 90 B shell / 140 B idle form lands here
         size-eos: true
     instances:
       count:               # [8] u8 - entry count (byte[8])
@@ -103,3 +108,9 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x20000: {f3: untracked, fixtures: 4}
+  0x30000: {f3: untracked, fixtures: 8}
+  0x30001: {f3: untracked, fixtures: 3}

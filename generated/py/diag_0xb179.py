@@ -22,7 +22,9 @@ class Diag0xb179(KaitaiStruct):
     def _read(self):
         self.version = self._io.read_u1()
         _on = self.version
-        if _on == 2:
+        if _on == 1:
+            self.body = Diag0xb179.V01(self._io, self, self._root)
+        elif _on == 2:
             self.body = Diag0xb179.V02(self._io, self, self._root)
         elif _on == 3:
             self.body = Diag0xb179.V03(self._io, self, self._root)
@@ -32,6 +34,32 @@ class Diag0xb179(KaitaiStruct):
             self.body = Diag0xb179.V04V38(self._io, self, self._root)
         else:
             self.body = Diag0xb179.UnknownVersion(self._io, self, self._root)
+
+    class V01(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb179.V01, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.hdr_pad_raw = self._io.read_bytes(3)
+            self.earfcn = self._io.read_u2le()
+            self.pci = self._io.read_u2le()
+            self.sys_sf = self._io.read_u2le()
+            self.rsrp_raw = self._io.read_u2le()
+            self.rsrq_raw = self._io.read_u2le()
+            self.n_neighbors = self._io.read_u1()
+            self.n_detected = self._io.read_u1()
+            self.neighbors = []
+            for i in range(self.n_neighbors):
+                self.neighbors.append(Diag0xb179.NeighborV01(self._io, self, self._root))
+            self.detected = []
+            for i in range(self.n_detected):
+                self.detected.append(Diag0xb179.DetectedCellV01(self._io, self, self._root))
+            self.tail_raw = self._io.read_bytes_full()
+
 
     class V02(KaitaiStruct):
 
@@ -136,6 +164,32 @@ class Diag0xb179(KaitaiStruct):
             self._m_cc_idx = (self.cc_word & 7)
 
             return getattr(self, '_m_cc_idx', None)
+
+
+    class NeighborV01(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb179.NeighborV01, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.pci = self._io.read_u2le()
+            self.rsrp_raw = self._io.read_u2le()
+            self.rsrq_raw = self._io.read_u2le()
+
+
+    class DetectedCellV01(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb179.DetectedCellV01, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.pci = self._io.read_u2le()
 
 
     class Neighbor(KaitaiStruct):

@@ -22,6 +22,10 @@ void diag_0x14fd_t::_read() {
         m_body = std::unique_ptr<diag_0x14fd_t::v03_t>(new diag_0x14fd_t::v03_t(m__io, this, m__root));
         break;
     }
+    case 1: {
+        m_body = std::unique_ptr<diag_0x14fd_t::v01_t>(new diag_0x14fd_t::v01_t(m__io, this, m__root));
+        break;
+    }
     case 10: {
         m_body = std::unique_ptr<diag_0x14fd_t::v0a_t>(new diag_0x14fd_t::v0a_t(m__io, this, m__root));
         break;
@@ -203,6 +207,32 @@ void diag_0x14fd_t::v03_t::_read() {
 }
 
 diag_0x14fd_t::v03_t::~v03_t() {
+}
+
+diag_0x14fd_t::v01_t::v01_t(kaitai::kstream* p__io, diag_0x14fd_t* p__parent, diag_0x14fd_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    _read();
+}
+
+void diag_0x14fd_t::v01_t::_read() {
+    m_head = std::unique_ptr<diag_0x14fd_t::cell_head_t>(new diag_0x14fd_t::cell_head_t(m__io, this, m__root));
+    m_raw_38 = m__io->read_bytes(4);
+    m_raw_42 = m__io->read_bytes(40);
+    m_raw_82 = m__io->read_bytes(2);
+    m_cell_pos = std::unique_ptr<diag_0x14fd_t::cell_pos_t>(new diag_0x14fd_t::cell_pos_t(m__io, this, m__root));
+    m_raw_104 = m__io->read_bytes(48);
+    m_aux1_lat_raw = m__io->read_s4le();
+    m_aux2_lat_raw = m__io->read_s4le();
+    m_aux1_lon_raw = m__io->read_s4le();
+    m_aux2_lon_raw = m__io->read_s4le();
+    m_raw_168 = m__io->read_bytes(6);
+    m_aux_time = std::unique_ptr<diag_0x14fd_t::aux_time_t>(new diag_0x14fd_t::aux_time_t(m__io, this, m__root));
+    m_raw_181 = m__io->read_bytes(13);
+    m_trailing = m__io->read_bytes_full();
+}
+
+diag_0x14fd_t::v01_t::~v01_t() {
 }
 
 diag_0x14fd_t::v0a_t::v0a_t(kaitai::kstream* p__io, diag_0x14fd_t* p__parent, diag_0x14fd_t* p__root) : kaitai::kstruct(p__io) {

@@ -24,7 +24,8 @@ class DiagQsrTerse0x92(KaitaiStruct):
         if not self.opcode == b"\x92":
             raise kaitaistruct.ValidationNotEqualError(b"\x92", self.opcode, self._io, u"/seq/0")
         self.reserved_01 = self._io.read_u1()
-        self.num_args = self._io.read_u2le()
+        self.num_args = self._io.read_u1()
+        self.drop_count = self._io.read_u1()
         self.format_marker = self._io.read_u1()
         self.timestamp = self._io.read_u4le()
         self.descriptor_tail = self._io.read_bytes(3)

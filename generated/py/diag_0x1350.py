@@ -59,15 +59,34 @@ class Diag0x1350(KaitaiStruct):
             self._read()
 
         def _read(self):
-            self.const_06 = self._io.read_u1()
-            self.reserved_2 = self._io.read_u1()
-            self.hdr_var7 = self._io.read_bytes(7)
-            self.reserved_10 = self._io.read_bytes(3)
+            self.record_kind = self._io.read_u1()
+            self.byte_2 = self._io.read_u1()
+            self.hdr_var4 = self._io.read_bytes(4)
+            self.sys_time_lo = self._io.read_u4le()
+            self.sys_time_hi = self._io.read_u2le()
             self.const_13 = self._io.read_u1()
             self.flag14 = self._io.read_u1()
             self.reserved_15 = self._io.read_bytes(2)
             self.hdr_slot = Diag0x1350.V06Entry(self._io, self, self._root)
-            self.marker_a = self._io.read_bytes(2)
+            self.marker_word = self._io.read_u2le()
+            _on = ((self.record_kind << 16) | self.marker_word)
+            if _on == 459098:
+                self.form = Diag0x1350.V06Hdr(self._io, self, self._root)
+            elif _on == 393216:
+                self.form = Diag0x1350.V06Mdm9600(self._io, self, self._root)
+            else:
+                self.form = Diag0x1350.V061x(self._io, self, self._root)
+
+
+    class V061x(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0x1350.V061x, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
             self.cfg_b27 = self._io.read_u1()
             self.marker_tail = self._io.read_u1()
             self.n_entries = self._io.read_u1()
@@ -77,6 +96,64 @@ class Diag0x1350(KaitaiStruct):
                 self.entries.append(Diag0x1350.V06Entry(self._io, self, self._root))
             self.trailer = self._io.read_bytes(10)
             self.trailing = self._io.read_bytes_full()
+
+
+    class V06Hdr(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0x1350.V06Hdr, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.temp_mdegc = self._io.read_u2le()
+            self.n_entries = self._io.read_u1()
+            self.reserved_30 = self._io.read_bytes(5)
+            self.entries = []
+            for i in range(self.n_entries):
+                self.entries.append(Diag0x1350.V06Entry(self._io, self, self._root))
+            self.trailer = self._io.read_bytes(10)
+            self.trailing = self._io.read_bytes_full()
+
+
+    class V06Mdm9600(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0x1350.V06Mdm9600, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.reserved_27 = self._io.read_bytes(2)
+            self.temp_degc = self._io.read_u1()
+            self.reserved_30 = self._io.read_bytes(3)
+            self.n_slots = self._io.read_u1()
+            self.reserved_34 = self._io.read_bytes(3)
+            self.band_class = self._io.read_u2le()
+            self.channel = self._io.read_u2le()
+            self.dl_freq_mhz = self._io.read_u2le()
+            self.reserved_43 = self._io.read_bytes(2)
+            self.slots = []
+            for i in range(self.n_slots):
+                self.slots.append(Diag0x1350.V06Mdm9600Slot(self._io, self, self._root))
+            self.trailing = self._io.read_bytes_full()
+
+
+    class V06Mdm9600Slot(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0x1350.V06Mdm9600Slot, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.vco = self._io.read_u2le()
+            self.w1 = self._io.read_s2le()
+            self.w2 = self._io.read_s2le()
+            self.rot_q2 = self._io.read_s2le()
 
 
     class V05Entry(KaitaiStruct):

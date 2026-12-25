@@ -35,11 +35,14 @@
 # for compatibility). Those bytes therefore carry different field names per type.
 #
 # ⭐ AUDIT: u8 @0x892 on v12 is live and diaggrok v5 dropped it inside a
-# zero run; it is now `u8_0x892`, raw (diaggrok v6). Corpus census, 9 FX4200
-# sessions / 1,641 v12 records: 1 on 1,636, 2 on 5, the populated vs
-# no-position split. Every other v12 reserved run is zero and every v12
-# constant holds on 1,641 / 1,641; u32_0x119 / u32_0x11d are 0 on the 5 empty
-# reports, so they are named by offset, not as constants. The v0a constants diaggrok v5 started exposing (tech_mask @0x3B,
+# zero run; it is now `u8_0x892`, raw (diaggrok v6). Corpus census, 20 FX4200
+# captures / 3,056 v12 records: 0 on the 1,128 GNSS fixes, 1 on the 1,922
+# coarse positions, 2 on the 6 no-position reports. The same census found the
+# BeiDou used-SV mask @0xAD, inside a run modelled as reserved until GNSS fixes
+# were captured (diaggrok v7 `beidou_svs_used_mask`; it equals the SV table's
+# BeiDou entries on 1,128 / 1,128 fixes). Every other v12 reserved run is zero
+# and every v12 constant holds on 3,056 / 3,056; u32_0x119 / u32_0x11d are 0 on
+# the 6 empty reports, so they are named by offset, not as constants. The v0a constants diaggrok v5 started exposing (tech_mask @0x3B,
 # u32_0x41, pos_tech_mask @0xC9, u8_after_ff @0x889) are now named and diffed.
 #
 # FLOAT BLOCK DIFFED 3-WAY (the 0x1476 precedent): the f64 lat/lon/ellipsoidal-
@@ -53,7 +56,7 @@
 # round-trips ANY double bit-for-bit, so real fractional values diff exactly.
 #
 # WIDE INTEGERS READ WHOLE (the 0x1874 lesson, avoiding the 0x1526 trap): the
-# u64 timestamp/masks/clocks (utc_timestamp_ms, the three used-SV masks,
+# u64 timestamp/masks/clocks (utc_timestamp_ms, the four used-SV masks,
 # time_since_boot_ns, qtimer_ticks_19p2mhz, report/clock/engine ns) are each a
 # single u8 field SELECTION - ksc keeps uint64_t in the C++ leg. diaggrok reads
 # each as one unpack('<Q') (or int.from_bytes for the 8-byte timestamp), never a
@@ -183,16 +186,17 @@ types:
         type: f4
       - id: vel_unc_up_mps          # [0x091] f32
         type: f4
-      # ===== SVs-used bitmasks (three packed u64) =====
+      # ===== SVs-used bitmasks (four packed u64) =====
       - id: gps_svs_used_mask       # [0x095] u64 bit i <=> GPS PRN (i+1) used
         type: u8
       - id: glonass_svs_used_mask   # [0x09D] u64 bit i <=> GLONASS slot (i+1) used
         type: u8
       - id: galileo_svs_used_mask   # [0x0A5] u64 bit i <=> Galileo E(i+1) used
         type: u8
-      # ===== reserved BDS/QZSS/NavIC mask slots (never populated in this corpus) =====
-      - id: reserved_bds_qzss_navic # [0x0AD:0x0C9] reserved (0)
-        size: 28
+      - id: beidou_svs_used_mask    # [0x0AD] u64 bit i <=> BeiDou C(i+1) used (0 on every v0x0a record)
+        type: u8
+      - id: reserved_bds_qzss_navic # [0x0B5:0x0C9] reserved (0)
+        size: 20
       - id: pos_tech_mask           # [0x0C9] u32 == tech_mask (diaggrok v5 pos_tech_mask, CANDIDATE)
         type: u4
       - id: reserved_0xcd           # [0x0CD:0x119] reserved (0)
@@ -274,7 +278,7 @@ types:
       shifts every tail field 2 B later, and 0x8C2..0x8EE is new.
     seq:
       # ===== record + time header =====
-      - id: location_flags          # [0x001] u16 0x4F73 populated / 0x4600 no position (v0x0a: motion_fix_state + 0x07)
+      - id: location_flags          # [0x001] u16 validity bitmask: 0x4F77 GNSS fix / 0x4F73 coarse position / 0x4600 no position (v0x0a: motion_fix_state + 0x07)
         type: u2
       - id: utc_timestamp_ms        # [0x003] u64 UTC ms since Unix epoch
         type: u8
@@ -299,11 +303,11 @@ types:
       - id: heading_unc_deg         # [0x037] f32
         type: f4
       # ===== technology / info flags =====
-      - id: tech_mask               # [0x03B] u16 2 populated / 0 no position (CANDIDATE)
+      - id: tech_mask               # [0x03B] u16 bitmask: 1 GNSS fix / 2 or 0x802 coarse position / 0 no position (CANDIDATE)
         type: u2
       - id: info_flags_raw          # [0x03D] u32 bitmask (v0x0a reads these bytes as an f32 marker)
         type: u4
-      - id: u32_0x41                # [0x041] u32 0xC04 populated / 4 no position (raw)
+      - id: u32_0x41                # [0x041] u32 0xC06 GNSS fix / 0xC04 coarse position / 4 no position (raw)
         type: u4
       # ===== altitude MSL + DOPs + declination =====
       - id: altitude_msl_m          # [0x045] f32
@@ -321,9 +325,9 @@ types:
       - id: magnetic_deviation_deg  # [0x05D] f32
         type: f4
       # ===== fix reliability + uncertainty ellipse =====
-      - id: horizontal_reliability  # [0x061] u32 {0, 3}
+      - id: horizontal_reliability  # [0x061] u32 {0, 3, 4}
         type: u4
-      - id: vertical_reliability    # [0x065] u32 {0, 3}
+      - id: vertical_reliability    # [0x065] u32 {0, 3, 4}
         type: u4
       - id: horiz_unc_semi_major_m  # [0x069] f32
         type: f4
@@ -355,8 +359,10 @@ types:
         type: u8
       - id: galileo_svs_used_mask   # [0x0A5] u64
         type: u8
-      - id: reserved_bds_qzss_navic # [0x0AD:0x0C9] reserved (0)
-        size: 28
+      - id: beidou_svs_used_mask    # [0x0AD] u64 bit i <=> BeiDou sv_id 201+i used (diaggrok v7; live on GNSS fixes)
+        type: u8
+      - id: reserved_bds_qzss_navic # [0x0B5:0x0C9] reserved (0)
+        size: 20
       - id: pos_tech_mask           # [0x0C9] u32 == tech_mask (CANDIDATE)
         type: u4
       - id: reserved_0xcd           # [0x0CD:0x119] reserved (0)
@@ -379,7 +385,7 @@ types:
       # ===== SV/signal used-in-fix table =====
       - id: stale_pad_byte          # [0x137] u8 (diaggrok-discarded)
         type: u1
-      - id: n_sv_signal_entries     # [0x138] u8 (0 on every v0x12 record: no GNSS fix in the corpus)
+      - id: n_sv_signal_entries     # [0x138] u8 (19..36 on GNSS fixes, 0 otherwise)
         type: u1
       - id: sv_signals              # [0x139] sv_signal[176], 10 B each
         type: sv_signal
@@ -390,7 +396,7 @@ types:
         type: u1
       - id: time_unc_dup            # [0x81A] f32 == time_unc (diaggrok-discarded)
         type: f4
-      - id: n_svs_used_in_fix       # [0x81E] u32 (0 on every record; u32 by analogy with v0x0a)
+      - id: n_svs_used_in_fix       # [0x81E] u32 == distinct SVs in sv_signals (0 without a GNSS fix)
         type: u4
       - id: pad_822                 # [0x822:0x825] 3 zero bytes (v0x0a: 1) - the +2 tail shift
         size: 3
@@ -419,7 +425,7 @@ types:
         type: u1
       - id: reserved_0x88c          # [0x88C:0x892] reserved (0)
         size: 6
-      - id: u8_0x892                # [0x892] u8 raw: 1 populated / 2 no position (diaggrok v6 u8_0x892)
+      - id: u8_0x892                # [0x892] u8 raw: 0 GNSS fix / 1 coarse position / 2 no position (diaggrok v6 u8_0x892)
         type: u1
       - id: reserved_0x893          # [0x893:0x8A6] reserved (0)
         size: 19
@@ -444,9 +450,14 @@ types:
     # Entries beyond n_sv_signal_entries are zero-filled through 0x818. Nested
     # per-entry decode -> enrichment (the 0x1d20 cells[] rule), not in the diff.
     seq:
-      - id: signal_mask         # u32 single-bit {0x01 GPS L1CA, 0x08 GPS L5, 0x10 GLO G1, 0x40 GAL E1, 0x80 GAL E5a}
+      - id: signal_mask         # u32 single-bit {0x01 GPS L1CA, 0x08 GPS L5, 0x10 GLO G1, 0x40 GAL E1, 0x80 GAL E5a, 0x10000 BDS B1I, 0x20000 BDS B1C, 0x200000 BDS B2a}
         type: u4
-      - id: sv_system           # u32 {1 GPS, 2 Galileo, 5 GLONASS}
+      - id: sv_system           # u32 {1 GPS, 2 Galileo, 5 GLONASS, 6 BeiDou}
         type: u4
       - id: sv_id               # u16 unified GNSS SV number
         type: u2
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x0a: {f3: bound, verdict: ground, fixtures: 3}
+  0x12: {f3: bound, verdict: ground, fixtures: 3}

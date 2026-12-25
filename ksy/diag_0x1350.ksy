@@ -11,27 +11,36 @@
 #     eight 3x s16 LE triplets from @35 on an 8 B stride whose LAST slot elides
 #     its 2 B pad (35 + 7*8 + 6 = 97). Cross-generation HW-validated (MDM9607 /
 #     MDM9x50 / SDX20 / SDX20V2 / SDX55); entries.val_c = LTE serving RSRP.
-#   * version=0x06 -> variable-length VCTCXO/AFC "VERSION_6" arm: const_06@1,
-#     flag14@14, an entry-shaped reference slot @[17:25], the format magic
-#     5a 01 <cfg_b27> 00 @[25:29], n_entries@29, then n_entries x 8 B entries
-#     (4x s16 LE) and a 10 B trailer (len == 35 + 8*n + 10). A RADIO-STATE
-#     selector (CDMA-1x search/acq), not a firmware version.
+#   * version=0x06 -> the VCTCXO/AFC "VERSION_6" arm, a RADIO-STATE selector
+#     (CDMA acquisition), not a firmware version. A shared 27 B prefix
+#     (record_kind@1, a u48 clock @[7:13], 8 B @[17:25], marker_word@25), then
+#     one of three forms, picked by record_kind and marker_word:
+#       v06_1x       kind 6, marker 0x015A: 5a 01 <cfg_b27> 00, n_entries@29,
+#                    n x 8 B entries and a 10 B trailer (len 35 + 8n + 10)
+#       v06_hdr      kind 7: the 1xEV-DO record. The u16 @27 is a temperature
+#                    in 0.001 degC; then as v06_1x, always with n = 5
+#       v06_mdm9600  kind 6, marker_word 0: the MDM9600 record. Its 5a 01 sits
+#                    at [17:19] (= hdr_slot.w0), n_slots@33, band class /
+#                    channel / MHz @[37:43], n x 8 B slots from @45
+#     An unlisted (kind, marker) pair is read as v06_1x, which diaggrok declines.
 #
-# Both versions are registered Variants (the equivalence registry), each diffing its
-# own field set against its own diaggrok dataclass (Diag0x1350 / Diag0x1350V6).
+# All four layouts are registered Variants (the equivalence registry), each diffing
+# its own field set against its own diaggrok dataclass (Diag0x1350, Diag0x1350V6,
+# Diag0x1350V6Hdr, Diag0x1350V6Mdm9600).
 # Any other version lands in `unknown_version` with its bytes kept.
 #
 # EVERY BYTE IS A NAMED SEQ FIELD. The old flat spec read each version's fields
 # as `pos:` instances and left the bytes diaggrok does not name unmodelled. Per
 # version they are sequential: the regions diaggrok found INVARIANT-ZERO across
 # every chipset generation (a re-audit: v05 [2:29] / [30:35] and
-# the per-entry 2 B pad; v06 [2], [10:13], [15:17], [30:35]) are `reserved_*`
+# the per-entry 2 B pad; v06 [15:17] and, on v06_1x, [30:35]) are `reserved_*`
 # fields, modelled for offset and pinned zero by tests/test_diag_0x1350_per_version.py
 # (on v06 that pin is diaggrok's own `consts_ok`). The v06 magic is split as
-# diaggrok reads it: `marker_a` [25:27] = 5a 01 and `marker_tail` [28] = 0x00 are
-# the gate diaggrok rejects on; `cfg_b27` [27] is a per-session value it exposes
-# (0x1e / 0x26 attested), now in the diff. `const_13` [13] = 0x03 is a consts_ok
-# byte.
+# diaggrok reads it: `marker_word` [25:27] = 5a 01 and `marker_tail` [28] = 0x00
+# are the gate diaggrok rejects on; `cfg_b27` [27] follows the temperature in
+# degC. `const_13` [13] = 0x03 is a consts_ok byte. The clock was read as part of
+# `hdr_var7` [3:10] plus three zero bytes; it is `sys_time_lo` / `sys_time_hi`
+# here, and the per-version test pins diaggrok's `hdr_var7` to the same bytes.
 #
 # v05 ENTRIES: `entries` holds the first entry_count - 1 FULL 8 B slots and
 # `last_entry` the pad-less final triplet, so the 97 B record closes exactly. A
@@ -53,7 +62,8 @@
 #
 # Grounded byte-for-byte against diaggrok's raw view (parsers/diag_0x1350.py::
 # parse_0x1350) over the committed real-capture .bin fixtures (v05: 6 chipset
-# generations; v06: MDM9x35 AirCard 791L n1..n8 stride sweep).
+# generations; v06: MDM9x35 AirCard 791L n1..n8 stride sweep, 1xEV-DO records of the AirCard
+# 791L and MiFi 6620L, MDM9600 records of the Sierra MC7750).
 meta:
   id: diag_0x1350
   title: DIAG log 0x1350 - TCXO manager AFC data
@@ -91,27 +101,39 @@ types:
       - id: trailing        # empty on every committed fixture; surplus stays visible
         size-eos: true
   v06:
-    doc: Variable VCTCXO/AFC "VERSION_6" record (35 B header + n x 8 B + 10 B trailer).
+    doc: CDMA-acquisition VCTCXO/AFC "VERSION_6" record (27 B prefix, then one of three forms).
     seq:
-      - id: const_06        # [1] 0x06
+      - id: record_kind     # [1] 0x06 CDMA-1X, 0x07 1xEV-DO
         type: u1
-      - id: reserved_2      # [2] 0x00 (a diaggrok consts_ok byte)
+      - id: byte_2          # [2] 0x07 on v06_hdr, else 0x00 (a consts_ok byte)
         type: u1
-      - id: hdr_var7        # [3:10] per-record varying header region (counter / timestamp-like)
-        size: 7
-      - id: reserved_10     # [10:13] 00 00 00 (consts_ok)
-        size: 3
+      - id: hdr_var4        # [3:7] raw; 01 00 00 00 on v06_mdm9600
+        size: 4
+      - id: sys_time_lo     # [7:11] low word of a u48 clock, 1.25 ms ticks
+        type: u4
+      - id: sys_time_hi     # [11:13] high word
+        type: u2
       - id: const_13        # [13] 0x03 (consts_ok)
         type: u1
-      - id: flag14          # [14] in {0x00, 0x01}
+      - id: flag14          # [14] 1 only when n = 2 on v06_mdm9600; 0 on v06_hdr
         type: u1
       - id: reserved_15     # [15:17] 00 00 (consts_ok)
         size: 2
-      - id: hdr_slot        # [17:25] entry-shaped 4x s16 reference / serving slot
+      - id: hdr_slot        # [17:25] entry-shaped 4x s16 slot; w0 = 5a 01 on v06_mdm9600
         type: v06_entry
-      - id: marker_a        # [25:27] 5a 01 - the format magic diaggrok gates on
-        size: 2
-      - id: cfg_b27         # [27] per-session value (0x1e / 0x26 attested)
+      - id: marker_word     # [25:27] 5a 01 (0x015A); 0 on v06_mdm9600
+        type: u2
+      - id: form            # record_kind in bits [16:24], marker_word below
+        type:
+          switch-on: (record_kind << 16) | marker_word
+          cases:
+            0x07015a: v06_hdr
+            0x060000: v06_mdm9600
+            _: v06_1x
+  # The CDMA-1X form from byte 27.
+  v06_1x:
+    seq:
+      - id: cfg_b27         # [27] follows the oscillator temperature in whole degC
         type: u1
       - id: marker_tail     # [28] 0x00 - the magic's last byte, also gated on
         type: u1
@@ -127,6 +149,60 @@ types:
         size: 10
       - id: trailing        # empty on every committed fixture; surplus stays visible
         size-eos: true
+  # The 1xEV-DO form from byte 27: 85 B in all, five entries.
+  v06_hdr:
+    seq:
+      - id: temp_mdegc      # [27:29] oscillator temperature, 0.001 degC (F3-grounded)
+        type: u2
+      - id: n_entries       # [29] 0x05
+        type: u1
+      - id: reserved_30     # [30:35] 00 x5 (consts_ok)
+        size: 5
+      - id: entries         # [35:75] words not named
+        type: v06_entry
+        repeat: expr
+        repeat-expr: n_entries
+      - id: trailer         # [75:85] raw
+        size: 10
+      - id: trailing
+        size-eos: true
+  # The MDM9600 form from byte 27: 45 + 8 * n_slots B in all.
+  v06_mdm9600:
+    seq:
+      - id: reserved_27     # [27:29] 00 00
+        size: 2
+      - id: temp_degc       # [29] oscillator temperature, degC (F3-grounded)
+        type: u1
+      - id: reserved_30     # [30:33] 00 x3
+        size: 3
+      - id: n_slots         # [33] 1, 2, 3, 5, 7 or 8 seen
+        type: u1
+      - id: reserved_34     # [34:37] 00 x3
+        size: 3
+      - id: band_class      # [37:39] CDMA band class, 0 or 1
+        type: u2
+      - id: channel         # [39:41] CDMA channel (F3-grounded)
+        type: u2
+      - id: dl_freq_mhz     # [41:43] the channel's downlink frequency, whole MHz
+        type: u2
+      - id: reserved_43     # [43:45] 00 00
+        size: 2
+      - id: slots           # [45:45+8n]
+        type: v06_mdm9600_slot
+        repeat: expr
+        repeat-expr: n_slots
+      - id: trailing
+        size-eos: true
+  v06_mdm9600_slot:
+    seq:
+      - id: vco             # VCO tuning value (F3-grounded)
+        type: u2
+      - id: w1              # 0..58, not named
+        type: s2
+      - id: w2              # 0
+        type: s2
+      - id: rot_q2          # 4 x the AFC rotator accumulator (F3-grounded), or 0
+        type: s2
   # v05 8 B slot: 3x s16 LE + a 2 B pad (corpus-verified invariant-zero on
   # entries 0-6 across all chipset generations).
   v05_entry:
@@ -151,7 +227,7 @@ types:
   # v06 8 B slot: 4x s16 LE (w0..w3), fixed stride, no pad elision.
   v06_entry:
     seq:
-      - id: w0              # signed wide, AFC-frequency-error-shaped
+      - id: w0              # signed wide; the search-step frequency offset on v06_1x
         type: s2
       - id: w1              # small count / index (0..10)
         type: s2
@@ -163,3 +239,8 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x05: {f3: bound, verdict: ground, fixtures: 6}
+  0x06: {f3: bound, verdict: ground, fixtures: 21}

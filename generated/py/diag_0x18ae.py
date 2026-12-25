@@ -28,6 +28,8 @@ class Diag0x18ae(KaitaiStruct):
             self.body = Diag0x18ae.V04V05(self._io, self, self._root)
         elif _on == 6:
             self.body = Diag0x18ae.V06(self._io, self, self._root)
+        elif _on == 7:
+            self.body = Diag0x18ae.V07(self._io, self, self._root)
         elif _on == 8:
             self.body = Diag0x18ae.V08(self._io, self, self._root)
         elif _on == 9:
@@ -50,6 +52,8 @@ class Diag0x18ae(KaitaiStruct):
                 self.ev = Diag0x18ae.TimerCompact(self._io, self, self._root)
             elif _on == 1:
                 self.ev = Diag0x18ae.SlotArray(self._io, self, self._root)
+            elif _on == 8:
+                self.ev = Diag0x18ae.Gettic(self._io, self, self._root)
             else:
                 self.ev = Diag0x18ae.OpaqueEvent(self._io, self, self._root)
 
@@ -69,6 +73,23 @@ class Diag0x18ae(KaitaiStruct):
                 self.ev = Diag0x18ae.Timer16(self._io, self, self._root)
             elif _on == 9:
                 self.ev = Diag0x18ae.GtsTime(self._io, self, self._root)
+            else:
+                self.ev = Diag0x18ae.OpaqueEvent(self._io, self, self._root)
+
+
+    class V07(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0x18ae.V07, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.event = self._io.read_u1()
+            _on = self.event
+            if _on == 8:
+                self.ev = Diag0x18ae.Gettic(self._io, self, self._root)
             else:
                 self.ev = Diag0x18ae.OpaqueEvent(self._io, self, self._root)
 
@@ -133,6 +154,22 @@ class Diag0x18ae(KaitaiStruct):
         def _read(self):
             self.b2 = self._io.read_u1()
             self.timer_19m2 = self._io.read_u8le()
+            self.tail = self._io.read_bytes_full()
+
+
+    class Gettic(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0x18ae.Gettic, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.b2 = self._io.read_u1()
+            self.gettic_tic = self._io.read_u4le()
+            self.gettic_ms = self._io.read_u4le()
+            self.gettic_u32_11 = self._io.read_u4le()
             self.tail = self._io.read_bytes_full()
 
 

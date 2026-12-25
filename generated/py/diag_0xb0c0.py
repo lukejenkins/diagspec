@@ -24,8 +24,12 @@ class Diag0xb0c0(KaitaiStruct):
         _on = self.version
         if _on == 20:
             self.body = Diag0xb0c0.V20(self._io, self, self._root)
+        elif _on == 1:
+            self.body = Diag0xb0c0.Narrow(self._io, self, self._root)
         elif _on == 2:
             self.body = Diag0xb0c0.Narrow(self._io, self, self._root)
+        elif _on == 6:
+            self.body = Diag0xb0c0.NarrowRb(self._io, self, self._root)
         elif _on == 7:
             self.body = Diag0xb0c0.NarrowRb(self._io, self, self._root)
         elif _on == 9:

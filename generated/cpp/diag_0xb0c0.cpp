@@ -18,8 +18,16 @@ void diag_0xb0c0_t::_read() {
         m_body = std::unique_ptr<diag_0xb0c0_t::v20_t>(new diag_0xb0c0_t::v20_t(m__io, this, m__root));
         break;
     }
+    case 1: {
+        m_body = std::unique_ptr<diag_0xb0c0_t::narrow_t>(new diag_0xb0c0_t::narrow_t(m__io, this, m__root));
+        break;
+    }
     case 2: {
         m_body = std::unique_ptr<diag_0xb0c0_t::narrow_t>(new diag_0xb0c0_t::narrow_t(m__io, this, m__root));
+        break;
+    }
+    case 6: {
+        m_body = std::unique_ptr<diag_0xb0c0_t::narrow_rb_t>(new diag_0xb0c0_t::narrow_rb_t(m__io, this, m__root));
         break;
     }
     case 7: {

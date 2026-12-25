@@ -89,6 +89,7 @@ NO_VERSION_FIELD: dict[str, str] = {
     "diag_0x14d8.ksy": "five u32 words from byte 0; two size classes share them",
     "diag_0x506c.ksy": "byte 0 is the channel; every record is 93 B",
     "diag_0x512f.ksy": "byte 0 is the channel",
+    "diag_0xb110.ksy": "byte 0 is the low byte of the log QTimer; byte 9 is the MSGR UMID type nibble",
 }
 
 

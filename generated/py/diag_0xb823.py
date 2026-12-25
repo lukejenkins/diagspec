@@ -22,7 +22,9 @@ class Diag0xb823(KaitaiStruct):
     def _read(self):
         self.version = self._io.read_u1()
         _on = self.version
-        if _on == 4:
+        if _on == 0:
+            self.body = Diag0xb823.V00(self._io, self, self._root)
+        elif _on == 4:
             self.body = Diag0xb823.V04(self._io, self, self._root)
         elif _on == 2:
             self.body = Diag0xb823.V02V03(self._io, self, self._root)
@@ -30,6 +32,31 @@ class Diag0xb823(KaitaiStruct):
             self.body = Diag0xb823.V02V03(self._io, self, self._root)
         else:
             self.body = Diag0xb823.UnknownVersion(self._io, self, self._root)
+
+    class V00(KaitaiStruct):
+
+        def __init__(self, _io, _parent=None, _root=None):
+            super(Diag0xb823.V00, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.version_hi = self._io.read_u1()
+            self.version_major = self._io.read_u2le()
+            self.pci = self._io.read_u2le()
+            self.cell_id_merged = self._io.read_u8le()
+            self.nr_arfcn = self._io.read_u4le()
+            self.nr_arfcn_2 = self._io.read_u4le()
+            self.dl_bandwidth = self._io.read_u2le()
+            self.ul_bandwidth = self._io.read_u2le()
+            self.nci = self._io.read_u4le()
+            self.word_22 = self._io.read_u4le()
+            self.tail_0_5_raw = self._io.read_bytes(6)
+            self.tac = self._io.read_u4le()
+            self.nr_band = self._io.read_u2le()
+            self.trailing = self._io.read_bytes_full()
+
 
     class V04(KaitaiStruct):
 

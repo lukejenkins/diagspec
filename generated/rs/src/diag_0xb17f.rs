@@ -23,6 +23,8 @@ pub enum Diag0xb17fBody {
     V04(V04),
     #[deku(id = "3")]
     V03(V03),
+    #[deku(id = "1")]
+    V01(V01),
     #[deku(id_pat = "_", writer = "match self { Self::UnknownVersion(v) => deku::DekuWriter::to_writer(v, deku::writer, ()), _ => Ok(()) }")]
     UnknownVersion(UnknownVersion),
 }
@@ -33,6 +35,7 @@ impl crate::rt::Dump for Diag0xb17fBody {
             Diag0xb17fBody::V05(v) => crate::rt::Dump::dump(v, o),
             Diag0xb17fBody::V04(v) => crate::rt::Dump::dump(v, o),
             Diag0xb17fBody::V03(v) => crate::rt::Dump::dump(v, o),
+            Diag0xb17fBody::V01(v) => crate::rt::Dump::dump(v, o),
             Diag0xb17fBody::UnknownVersion(v) => crate::rt::Dump::dump(v, o),
         }
     }
@@ -279,6 +282,61 @@ impl crate::rt::Dump for V03 {
         crate::rt::Dump::dump(&self.serving_priority(), o);
         o.push_str(",\"srxlev_raw\":");
         crate::rt::Dump::dump(&self.srxlev_raw(), o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct V01 {
+    pub aux_b1_raw: u8,
+    #[deku(endian = "little")]
+    pub reserved_2: u16,
+    #[deku(endian = "little")]
+    pub earfcn: u16,
+    #[deku(endian = "little")]
+    pub pci_word: u16,
+    #[deku(endian = "little")]
+    pub rsrp_word: u32,
+    #[deku(endian = "little")]
+    pub rssi_word: u32,
+    #[deku(endian = "little")]
+    pub aux_word_raw: u32,
+    #[deku(read_all)]
+    pub trailing: Vec<u8>,
+}
+
+impl V01 {
+    pub fn pci(&self) -> i64 {
+        (self.pci_word as i64) & 511_i64
+    }
+    pub fn serving_priority(&self) -> i64 {
+        (self.pci_word as i64) >> 9_i64
+    }
+}
+
+impl crate::rt::Dump for V01 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"aux_b1_raw\":");
+        crate::rt::Dump::dump(&self.aux_b1_raw, o);
+        o.push_str(",\"reserved_2\":");
+        crate::rt::Dump::dump(&self.reserved_2, o);
+        o.push_str(",\"earfcn\":");
+        crate::rt::Dump::dump(&self.earfcn, o);
+        o.push_str(",\"pci_word\":");
+        crate::rt::Dump::dump(&self.pci_word, o);
+        o.push_str(",\"rsrp_word\":");
+        crate::rt::Dump::dump(&self.rsrp_word, o);
+        o.push_str(",\"rssi_word\":");
+        crate::rt::Dump::dump(&self.rssi_word, o);
+        o.push_str(",\"aux_word_raw\":");
+        crate::rt::Dump::dump(&self.aux_word_raw, o);
+        o.push_str(",\"trailing\":");
+        crate::rt::Dump::dump(&self.trailing, o);
+        o.push_str(",\"pci\":");
+        crate::rt::Dump::dump(&self.pci(), o);
+        o.push_str(",\"serving_priority\":");
+        crate::rt::Dump::dump(&self.serving_priority(), o);
         o.push('}');
     }
 }

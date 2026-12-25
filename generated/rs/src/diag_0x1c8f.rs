@@ -122,7 +122,9 @@ pub struct V0a {
     pub glonass_svs_used_mask: u64,
     #[deku(endian = "little")]
     pub galileo_svs_used_mask: u64,
-    #[deku(count = "usize::try_from(28_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    #[deku(endian = "little")]
+    pub beidou_svs_used_mask: u64,
+    #[deku(count = "usize::try_from(20_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
     pub reserved_bds_qzss_navic: Vec<u8>,
     #[deku(endian = "little")]
     pub pos_tech_mask: u32,
@@ -266,6 +268,8 @@ impl crate::rt::Dump for V0a {
         crate::rt::Dump::dump(&self.glonass_svs_used_mask, o);
         o.push_str(",\"galileo_svs_used_mask\":");
         crate::rt::Dump::dump(&self.galileo_svs_used_mask, o);
+        o.push_str(",\"beidou_svs_used_mask\":");
+        crate::rt::Dump::dump(&self.beidou_svs_used_mask, o);
         o.push_str(",\"reserved_bds_qzss_navic\":");
         crate::rt::Dump::dump(&self.reserved_bds_qzss_navic, o);
         o.push_str(",\"pos_tech_mask\":");
@@ -416,7 +420,9 @@ pub struct V12 {
     pub glonass_svs_used_mask: u64,
     #[deku(endian = "little")]
     pub galileo_svs_used_mask: u64,
-    #[deku(count = "usize::try_from(28_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    #[deku(endian = "little")]
+    pub beidou_svs_used_mask: u64,
+    #[deku(count = "usize::try_from(20_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
     pub reserved_bds_qzss_navic: Vec<u8>,
     #[deku(endian = "little")]
     pub pos_tech_mask: u32,
@@ -562,6 +568,8 @@ impl crate::rt::Dump for V12 {
         crate::rt::Dump::dump(&self.glonass_svs_used_mask, o);
         o.push_str(",\"galileo_svs_used_mask\":");
         crate::rt::Dump::dump(&self.galileo_svs_used_mask, o);
+        o.push_str(",\"beidou_svs_used_mask\":");
+        crate::rt::Dump::dump(&self.beidou_svs_used_mask, o);
         o.push_str(",\"reserved_bds_qzss_navic\":");
         crate::rt::Dump::dump(&self.reserved_bds_qzss_navic, o);
         o.push_str(",\"pos_tech_mask\":");

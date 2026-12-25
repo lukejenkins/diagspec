@@ -19,6 +19,7 @@ class diag_0x1544_t : public kaitai::kstruct {
 
 public:
     class v02_t;
+    class v01_t;
     class unknown_version_t;
 
     diag_0x1544_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = nullptr, diag_0x1544_t* p__root = nullptr);
@@ -106,6 +107,39 @@ public:
         uint16_t body_word1() const { return m_body_word1; }
         std::string body_rest() const { return m_body_rest; }
         std::string body_short_tail() const { return m_body_short_tail; }
+        diag_0x1544_t* _root() const { return m__root; }
+        diag_0x1544_t* _parent() const { return m__parent; }
+    };
+
+    class v01_t : public kaitai::kstruct {
+
+    public:
+
+        v01_t(kaitai::kstream* p__io, diag_0x1544_t* p__parent = nullptr, diag_0x1544_t* p__root = nullptr);
+
+    private:
+        void _read();
+
+    public:
+        ~v01_t();
+
+    private:
+        uint8_t m_client_event_raw;
+        uint32_t m_num_constellations;
+        uint32_t m_format_type;
+        uint32_t m_constellation_mask;
+        uint32_t m_ref_value;
+        uint32_t m_open_client_count;
+        diag_0x1544_t* m__root;
+        diag_0x1544_t* m__parent;
+
+    public:
+        uint8_t client_event_raw() const { return m_client_event_raw; }
+        uint32_t num_constellations() const { return m_num_constellations; }
+        uint32_t format_type() const { return m_format_type; }
+        uint32_t constellation_mask() const { return m_constellation_mask; }
+        uint32_t ref_value() const { return m_ref_value; }
+        uint32_t open_client_count() const { return m_open_client_count; }
         diag_0x1544_t* _root() const { return m__root; }
         diag_0x1544_t* _parent() const { return m__parent; }
     };

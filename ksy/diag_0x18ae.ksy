@@ -10,9 +10,13 @@
 #
 #   * 0x04 / 0x05 -> v04_v05 (SDX20, SDX24, MDM9x40, MDM9250; v05 is the
 #     MDM9250 C-V2X twin of v04): event 0x04 = timer_compact (15 B), event
-#     0x01 = slot_array (432 B: 26 B header + 20 x 20 B slots + 6 B trailer).
+#     0x01 = slot_array (432 B: 26 B header + 20 x 20 B slots + 6 B trailer),
+#     event 0x08 = gettic (15 B).
 #   * 0x06 -> v06 (MDM9150 16 B dominant; SDX55 3 / 11 / 75 B): event 0x04 =
 #     timer16 (16 B), event 0x09 = gts_time (75 B).
+#   * 0x07 -> v07 (MDM9205, Quectel BG95-M1 01.006.01.006; 2 captures, 180
+#     records): event 0x08 = gettic (15 B), event 0x0c body-less (2 B, kept
+#     in opaque_event with an empty rest).
 #   * 0x08 -> v08 (SDX62 / SDX72): event 0x09 = gts_time (75 B).
 #   * 0x09 -> v09 (SDX72 Inseego FX4200, HLA-2.27.1): event 0x09 =
 #     gts_time_v09 (85 B) = the 75 B gts_time record as a 73 B sized substream
@@ -24,6 +28,13 @@
 #     exactly as diaggrok splits it, instead of absorbing the tail.
 #   * every other event of a modelled version -> opaque_event (bytes kept);
 #     every other version -> unknown_version (bytes kept).
+#
+# gettic is ONE shared type too: event 0x08 is the DPO GetTic record on v04,
+# v05 and v07 alike, `<ver> 08 01 <tic u32> <ms u32> <u32>`. The firmware's
+# own `mc_tick.c DPO11: GetTic %lu %lu %lu` print renders [7:11], [11:15],
+# [3:7] in that order and equals the record on every field (BG95-M1 v07 45/45,
+# MC7411 v04 92/92; diaggrok v14 gettic_*). [3:7] is that tic count, which is
+# why diaggrok v15 no longer slices it into sfn_counter / sched_data.
 #
 # gts_time is ONE shared type: an audit of this spec found that v06
 # event 0x09 on SDX55 carries the v08 GTS time record - its gps_week/gps_msec
@@ -62,7 +73,7 @@ meta:
   license: Apache-2.0
   endian: le
 seq:
-  - id: version          # [0] Layer-1 version gate: 0x04/0x05 / 0x06 / 0x08 / 0x09
+  - id: version          # [0] Layer-1 version gate: 0x04/0x05 / 0x06 / 0x07 / 0x08 / 0x09
     type: u1
   - id: body
     type:
@@ -71,6 +82,7 @@ seq:
         0x04: v04_v05
         0x05: v04_v05
         0x06: v06
+        0x07: v07
         0x08: v08
         0x09: v09
         _: unknown_version
@@ -86,6 +98,7 @@ types:
           cases:
             0x04: timer_compact
             0x01: slot_array
+            0x08: gettic
             _: opaque_event
   v06:
     doc: MDM9150 (16 B dominant) and SDX55 GTS events.
@@ -98,6 +111,17 @@ types:
           cases:
             0x04: timer16
             0x09: gts_time
+            _: opaque_event
+  v07:
+    doc: MDM9205 (Quectel BG95-M1) GTS events; event 0x0c (2 B) kept whole.
+    seq:
+      - id: event        # [1] GTS event type
+        type: u1
+      - id: ev
+        type:
+          switch-on: event
+          cases:
+            0x08: gettic
             _: opaque_event
   v08:
     doc: SDX62 / SDX72 GTS events.
@@ -137,6 +161,19 @@ types:
       - id: timer_19m2     # [3:11] u64 19.2 MHz timer (diaggrok timer_19m2)
         type: u8
       - id: tail           # [11:15] zero on every walked record; surplus stays visible
+        size-eos: true
+  gettic:
+    doc: v04/v05/v07 event 0x08, 15 B - the DPO GetTic record (mc_tick.c DPO11).
+    seq:
+      - id: b2             # [2] 0x01 on every walked record
+        type: u1
+      - id: gettic_tic     # [3:7]   GetTic arg 3; steps 32.764 per ms of gettic_ms
+        type: u4
+      - id: gettic_ms      # [7:11]  GetTic arg 1; GNSS FCount-domain ms
+        type: u4
+      - id: gettic_u32_11  # [11:15] GetTic arg 2; unnamed, raw
+        type: u4
+      - id: tail           # [15:]   empty on every walked record; surplus stays visible
         size-eos: true
   slot_array:
     doc: v04/v05 event 0x01, 432 B GTS time-tag buffer (not per-cell measurements).
@@ -222,3 +259,12 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x04: {f3: bound, verdict: ground, fixtures: 4}
+  0x05: {f3: bound, verdict: ground, fixtures: 2}
+  0x06: {f3: bound, verdict: ground, fixtures: 4}
+  0x07: {f3: bound, verdict: ground, fixtures: 2}
+  0x08: {f3: bound, verdict: ground, fixtures: 4}
+  0x09: {f3: bound, verdict: ground, fixtures: 4}

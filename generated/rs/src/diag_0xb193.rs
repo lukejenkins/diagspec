@@ -67,6 +67,8 @@ impl V01 {
 #[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
 #[deku(ctx = "id: i64", id = "id")]
 pub enum V01Body {
+    #[deku(id = "2")]
+    ServingV2(ServingV2),
     #[deku(id = "3")]
     ServingV3Id3(ServingV3),
     #[deku(id = "6")]
@@ -89,6 +91,8 @@ pub enum V01Body {
     V50Id32(V50),
     #[deku(id = "56")]
     V50Id38(V50),
+    #[deku(id = "57")]
+    V50Id39(V50),
     #[deku(id = "59")]
     V59(V59),
     #[deku(id = "60")]
@@ -102,6 +106,7 @@ pub enum V01Body {
 impl crate::rt::Dump for V01Body {
     fn dump(&self, o: &mut String) {
         match self {
+            V01Body::ServingV2(v) => crate::rt::Dump::dump(v, o),
             V01Body::ServingV3Id3(v) => crate::rt::Dump::dump(v, o),
             V01Body::ServingV3Id6(v) => crate::rt::Dump::dump(v, o),
             V01Body::ServingV18(v) => crate::rt::Dump::dump(v, o),
@@ -113,6 +118,7 @@ impl crate::rt::Dump for V01Body {
             V01Body::V48(v) => crate::rt::Dump::dump(v, o),
             V01Body::V50Id32(v) => crate::rt::Dump::dump(v, o),
             V01Body::V50Id38(v) => crate::rt::Dump::dump(v, o),
+            V01Body::V50Id39(v) => crate::rt::Dump::dump(v, o),
             V01Body::V59(v) => crate::rt::Dump::dump(v, o),
             V01Body::V60(v) => crate::rt::Dump::dump(v, o),
             V01Body::V66(v) => crate::rt::Dump::dump(v, o),
@@ -155,6 +161,45 @@ impl crate::rt::Dump for UnknownVersion {
         o.push('{');
         o.push_str("\"raw\":");
         crate::rt::Dump::dump(&self.raw, o);
+        o.push('}');
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, DekuRead, DekuWrite)]
+pub struct ServingV2 {
+    #[deku(endian = "little")]
+    pub earfcn: u16,
+    #[deku(endian = "little")]
+    pub pci: u16,
+    #[deku(count = "usize::try_from(12_i64).map_err(|_| DekuError::Assertion(\"negative count or size\".into()))?")]
+    pub word_4: Vec<u8>,
+    #[deku(endian = "little")]
+    pub rsrp_word: u32,
+    #[deku(endian = "little")]
+    pub rsrq_word: u32,
+    #[deku(endian = "little")]
+    pub rssi_word: u32,
+    #[deku(read_all)]
+    pub tail: Vec<u8>,
+}
+
+impl crate::rt::Dump for ServingV2 {
+    fn dump(&self, o: &mut String) {
+        o.push('{');
+        o.push_str("\"earfcn\":");
+        crate::rt::Dump::dump(&self.earfcn, o);
+        o.push_str(",\"pci\":");
+        crate::rt::Dump::dump(&self.pci, o);
+        o.push_str(",\"word_4\":");
+        crate::rt::Dump::dump(&self.word_4, o);
+        o.push_str(",\"rsrp_word\":");
+        crate::rt::Dump::dump(&self.rsrp_word, o);
+        o.push_str(",\"rsrq_word\":");
+        crate::rt::Dump::dump(&self.rsrq_word, o);
+        o.push_str(",\"rssi_word\":");
+        crate::rt::Dump::dump(&self.rssi_word, o);
+        o.push_str(",\"tail\":");
+        crate::rt::Dump::dump(&self.tail, o);
         o.push('}');
     }
 }

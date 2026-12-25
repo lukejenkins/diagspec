@@ -22,6 +22,10 @@ void diag_0xb180_t::_read() {
         m_body = std::unique_ptr<diag_0xb180_t::v04_t>(new diag_0xb180_t::v04_t(m__io, this, m__root));
         break;
     }
+    case 2: {
+        m_body = std::unique_ptr<diag_0xb180_t::v02_t>(new diag_0xb180_t::v02_t(m__io, this, m__root));
+        break;
+    }
     default: {
         m_body = std::unique_ptr<diag_0xb180_t::unknown_version_t>(new diag_0xb180_t::unknown_version_t(m__io, this, m__root));
         break;
@@ -100,6 +104,133 @@ void diag_0xb180_t::v04_t::_read() {
 }
 
 diag_0xb180_t::v04_t::~v04_t() {
+}
+
+diag_0xb180_t::v02_t::v02_t(kaitai::kstream* p__io, diag_0xb180_t* p__parent, diag_0xb180_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    f_count_n = false;
+    f_count_low6 = false;
+    _read();
+}
+
+void diag_0xb180_t::v02_t::_read() {
+    m_subtag = m__io->read_u1();
+    m_reserved_2 = m__io->read_u2le();
+    m_earfcn = m__io->read_u2le();
+    m_cell_count_field = m__io->read_u2le();
+    m_slots = std::unique_ptr<std::vector<std::unique_ptr<diag_0xb180_t::block20_t>>>(new std::vector<std::unique_ptr<diag_0xb180_t::block20_t>>());
+    while (!m__io->is_eof()) {
+        m_slots->push_back(std::unique_ptr<diag_0xb180_t::block20_t>(new diag_0xb180_t::block20_t(m__io, this, m__root)));
+    }
+}
+
+diag_0xb180_t::v02_t::~v02_t() {
+}
+
+int32_t diag_0xb180_t::v02_t::count_n() {
+    if (f_count_n)
+        return m_count_n;
+    f_count_n = true;
+    m_count_n = (cell_count_field() >> 6);
+    return m_count_n;
+}
+
+int32_t diag_0xb180_t::v02_t::count_low6() {
+    if (f_count_low6)
+        return m_count_low6;
+    f_count_low6 = true;
+    m_count_low6 = (cell_count_field() & 63);
+    return m_count_low6;
+}
+
+diag_0xb180_t::block20_t::block20_t(kaitai::kstream* p__io, diag_0xb180_t::v02_t* p__parent, diag_0xb180_t* p__root) : kaitai::kstruct(p__io) {
+    m__parent = p__parent;
+    m__root = p__root;
+    f_pci = false;
+    f_w0_flags_raw = false;
+    f_rsrp_raw = false;
+    f_rsrq_raw = false;
+    f_rsrp_coarse_raw = false;
+    f_w1_hi_raw = false;
+    f_ttl_ref_time_ant0 = false;
+    f_ttl_ref_time_ant1 = false;
+    _read();
+}
+
+void diag_0xb180_t::block20_t::_read() {
+    m_w0 = m__io->read_u4le();
+    m_w1 = m__io->read_u4le();
+    m_w2 = m__io->read_u4le();
+    m_w3 = m__io->read_u4le();
+    m_w4 = m__io->read_u4le();
+}
+
+diag_0xb180_t::block20_t::~block20_t() {
+}
+
+int32_t diag_0xb180_t::block20_t::pci() {
+    if (f_pci)
+        return m_pci;
+    f_pci = true;
+    m_pci = (w0() & 511);
+    return m_pci;
+}
+
+int32_t diag_0xb180_t::block20_t::w0_flags_raw() {
+    if (f_w0_flags_raw)
+        return m_w0_flags_raw;
+    f_w0_flags_raw = true;
+    m_w0_flags_raw = ((w0() >> 15) & 3);
+    return m_w0_flags_raw;
+}
+
+int32_t diag_0xb180_t::block20_t::rsrp_raw() {
+    if (f_rsrp_raw)
+        return m_rsrp_raw;
+    f_rsrp_raw = true;
+    m_rsrp_raw = (w1() & 511);
+    return m_rsrp_raw;
+}
+
+int32_t diag_0xb180_t::block20_t::rsrq_raw() {
+    if (f_rsrq_raw)
+        return m_rsrq_raw;
+    f_rsrq_raw = true;
+    m_rsrq_raw = ((w1() >> 9) & 127);
+    return m_rsrq_raw;
+}
+
+int32_t diag_0xb180_t::block20_t::rsrp_coarse_raw() {
+    if (f_rsrp_coarse_raw)
+        return m_rsrp_coarse_raw;
+    f_rsrp_coarse_raw = true;
+    m_rsrp_coarse_raw = ((w1() >> 23) & 31);
+    return m_rsrp_coarse_raw;
+}
+
+int32_t diag_0xb180_t::block20_t::w1_hi_raw() {
+    if (f_w1_hi_raw)
+        return m_w1_hi_raw;
+    f_w1_hi_raw = true;
+    m_w1_hi_raw = ((w1() >> 28) & 15);
+    return m_w1_hi_raw;
+}
+
+int32_t diag_0xb180_t::block20_t::ttl_ref_time_ant0() {
+    if (f_ttl_ref_time_ant0)
+        return m_ttl_ref_time_ant0;
+    f_ttl_ref_time_ant0 = true;
+    m_ttl_ref_time_ant0 = ((w3() >> 11) & 524287);
+    return m_ttl_ref_time_ant0;
+}
+
+int32_t diag_0xb180_t::block20_t::ttl_ref_time_ant1() {
+    if (f_ttl_ref_time_ant1)
+        return m_ttl_ref_time_ant1;
+    f_ttl_ref_time_ant1 = true;
+    m_ttl_ref_time_ant1 = ((w4() >> 11) & 524287);
+    return m_ttl_ref_time_ant1;
 }
 
 diag_0xb180_t::blocks32_t::blocks32_t(kaitai::kstream* p__io, diag_0xb180_t::v04_t* p__parent, diag_0xb180_t* p__root) : kaitai::kstruct(p__io) {

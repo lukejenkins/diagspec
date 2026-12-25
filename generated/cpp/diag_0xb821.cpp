@@ -412,6 +412,7 @@ diag_0xb821_t::v26_t::v26_t(kaitai::kstream* p__io, diag_0xb821_t* p__parent, di
     m__root = p__root;
     f_sfn_subfn_raw = false;
     f_sfn = false;
+    f_subframe = false;
     f_sfn_stamped = false;
     _read();
 }
@@ -450,6 +451,14 @@ int32_t diag_0xb821_t::v26_t::sfn() {
     f_sfn = true;
     m_sfn = ((sfn_subfn_raw() >> 9) & 1023);
     return m_sfn;
+}
+
+int32_t diag_0xb821_t::v26_t::subframe() {
+    if (f_subframe)
+        return m_subframe;
+    f_subframe = true;
+    m_subframe = ((sfn_subfn_raw() >> 3) & 15);
+    return m_subframe;
 }
 
 bool diag_0xb821_t::v26_t::sfn_stamped() {

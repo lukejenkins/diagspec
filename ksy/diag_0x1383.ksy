@@ -203,3 +203,10 @@ types:
     seq:
       - id: raw
         size-eos: true
+
+# --- generated: how well each version is grounded (docs/ksy-profile.md, Version status). Do not edit by hand. ---
+-version-status:
+  0x05: {f3: bound, verdict: absent, fixtures: 1}
+  0x07: {f3: bound, verdict: ground, fixtures: 2}
+  0x08: {f3: bound, verdict: ground, fixtures: 7}
+  0x32: {f3: bound, verdict: ground, fixtures: 2}
